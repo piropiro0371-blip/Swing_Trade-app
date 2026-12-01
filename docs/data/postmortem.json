@@ -760,7 +760,7 @@
   "breakout": {
    "label": "高値ブレイク",
    "losses": 10,
-   "closed": 10,
+   "closed": 11,
    "causes": [
     {
      "id": "market",
