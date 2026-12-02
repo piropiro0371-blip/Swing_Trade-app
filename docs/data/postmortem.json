@@ -735,7 +735,7 @@
   "pullback": {
    "label": "押し目買い",
    "losses": 3,
-   "closed": 6,
+   "closed": 7,
    "causes": [
     {
      "id": "stock",
@@ -760,7 +760,7 @@
   "breakout": {
    "label": "高値ブレイク",
    "losses": 10,
-   "closed": 11,
+   "closed": 12,
    "causes": [
     {
      "id": "market",
@@ -795,7 +795,7 @@
   "gap_drift": {
    "label": "窓開け上昇の追随",
    "losses": 3,
-   "closed": 3,
+   "closed": 4,
    "causes": [
     {
      "id": "stock",
