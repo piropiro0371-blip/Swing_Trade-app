@@ -352,8 +352,10 @@ def run() -> None:
                    "ret20": _r(float(b.iloc[-1] / b.iloc[-21] - 1) * 100)},
         "n_tradable": int(base.iloc[-1].sum()), "strategies": pub_strats,
         # 非公開の戦略があることだけを知らせる（中身は private.enc。合言葉を入れた端末だけが表示する）
-        "private": [{"id": x["id"], "label": x["label"]} for x in prv_strats] or
-                   [{"id": i, "label": LABELS.get(i, i)} for i in sorted(priv_ids)],
+        # 暗号化ファイルが無い（合言葉を使わない運用）ときは空にして、画面に入力欄を出さない
+        "private": ([{"id": x["id"], "label": x["label"]} for x in prv_strats] or
+                    [{"id": i, "label": LABELS.get(i, i)} for i in sorted(priv_ids)])
+                   if os.path.exists(private.ENC) else [],
     })
 
     # --- 保有株の売り判定用: 銘柄ごとの直近の終値・ATR・5日移動平均
