@@ -89,6 +89,8 @@ PCを起動しなくても、スマホやブラウザから開発・調査を頼
   - 全上場銘柄の10年分（約5分）: `python -m src.data --period 10y --tag bt`
 - J-Quantsの決算データは、クラウドの環境設定の「ネットワークシークレット」が `api.jquants.com` への通信にキーを付ける（キーは作業環境に置かない）。初回の取得は約1時間半かかる（`python -m src.jquants` をバックグラウンドで。中断しても続きから再開できる）。割安株の研究など決算データが要る作業は時間がかかることを先に伝える。
 - 作業は自分のブランチで行い、終わったらプルリクエスト（変更の取り込み依頼）を作ってユーザーの確認を受ける。mainへ直接pushしない。
+- 非公開データ（割安株の台帳など）はクラウドの作業環境では読まない。合言葉（`SWING_PASSPHRASE`）は環境変数に平文で置くことになるため入れない。合言葉が無ければ `src.daily` は非公開の戦略を飛ばして動くので、開発に支障はない。非公開データの正本は `docs/data/private.enc`（GitHubの自動実行が更新）。
+- PCにしか無いファイル（`.env`・`data/`・`config/fundamentals.csv`）は、鍵を除きすべて取り直せる。
 - **`docs/data/` の扱い**: GitHub上の自動実行が毎日 `today.json`・`ledger.json`・`journal.json` などを書き換える。開発中に `src.daily` などを試すと手元でも書き換わるが、試しに作られた判定データはコミットしない。学習ノート・研究リスト（`journal.json`・`hypotheses.json`）への意図した追記だけをコミットし、取り込み時に衝突したら両方の記録を残す形で解消する。
 - 公開リポジトリなので、J-Quants由来のデータ（`data/cache/fins.parquet`、`config/fundamentals.csv`、銘柄ごとのPER・PBR）はコミットしない（`.gitignore` 済み）。
 

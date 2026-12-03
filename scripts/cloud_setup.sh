@@ -9,7 +9,7 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   exit 0
 fi
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/..}" || exit 0
-if python3 -c "import yfinance, pandas, numpy, pyarrow, requests, openpyxl" 2>/dev/null; then
+if python3 -c "import yfinance, pandas, numpy, pyarrow, requests, openpyxl, cryptography" 2>/dev/null; then
   echo "依存パッケージは導入済み"
 else
   python3 -m pip install -q -r requirements.txt || echo "依存パッケージの導入に失敗（ネットワーク設定を確認）"
