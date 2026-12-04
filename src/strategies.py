@@ -252,10 +252,37 @@ def value_yf(p: Panel, base: pd.DataFrame, pbr_max=0.6, stop_atr=4.0, max_hold=6
     return sig, score, ex
 
 
+def _sector_strong(p: Panel, look: int, top: float) -> pd.DataFrame:
+    """銘柄が属する業種（33業種）の直近 look 日の平均騰落率が、全業種の上位 top に入っていれば True。"""
+    k = f"sector_strong_{look}_{top}"
+    if k not in p._cache:
+        from .universe import load_all_listed
+        sec = load_all_listed().set_index("code")["sector"].reindex(p.codes)
+        ok = sec.notna() & (sec != "-")
+        r = p.ret(look).loc[:, ok.to_numpy()]
+        by = r.T.groupby(sec[ok]).mean().T                       # 日付×業種の平均騰落率
+        strong = (by.rank(axis=1, pct=True) >= 1 - top)
+        out = pd.DataFrame(False, index=p.dates, columns=p.codes)
+        for name, codes in sec[ok].groupby(sec[ok]).groups.items():
+            out[list(codes)] = np.repeat(strong[name].to_numpy()[:, None], len(codes), axis=1)
+        p._cache[k] = out
+    return p._cache[k]
+
+
+def sector_pullback(p: Panel, base: pd.DataFrame, look=63, top=0.25, rsi_max=10, stop_atr=3.0, max_hold=10, **_):
+    """強い業種の中の押し目（研究リストH004）: 直近 look 日の業種平均騰落率が上位 top の業種で、
+    200日線より上の銘柄が短期的に売られた所（2日RSI）を買い、終値が5日線を上回ったら売る。（2026-12-04 調査）"""
+    c = p.c
+    sig = base & (c > p.sma(200)) & (p.rsi(2) < rsi_max) & _sector_strong(p, look, top)
+    sig = _regime_mask(p, sig, True)
+    return sig, p.ret(126), ExitSpec(stop_atr=stop_atr, exit_above_sma=5, max_hold=max_hold)
+
+
 STRATEGIES = {"pullback": pullback, "breakout": breakout, "gap_drift": gap_drift}
 # 調査中の戦略（学習期間の予選を通るまで、毎日の検証・判定には入れない）
 CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_reversal,
-              "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol}
+              "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol,
+              "sector_pullback": sector_pullback}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
 FORWARD_ONLY = {"value": value, "value_yf": value_yf}
 # 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
@@ -265,7 +292,8 @@ LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_
           "value": "割安株（低PBR）", "value_yf": "割安株（低PBR）", "trend_vcp": "トレンド＋収縮ブレイク（ミネルヴィニ流）",
           "qulla": "急騰株のもみ合い放れ（クラマギー流）", "bnf_reversal": "25日線乖離の逆張り・半値戻しで利確（BNF流）",
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
-          "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株"}
+          "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株",
+          "sector_pullback": "強い業種の中の押し目"}
 
 # 検証で試すパラメータの組み合わせ（多すぎると「たまたま良い組」を拾うので絞っている）
 GRID = {
@@ -282,6 +310,7 @@ GRID = {
     "kahanshin": {"max_hold": [3, 7]},
     "reversal": {"bottom": [0.03, 0.10], "hold": [3, 10]},
     "lowvol": {"bottom": [0.05, 0.20], "hold": [10, 40]},
+    "sector_pullback": {"look": [21, 126], "top": [0.15, 0.4], "rsi_max": [5, 15]},
 }
 
 
