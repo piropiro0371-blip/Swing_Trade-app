@@ -821,6 +821,15 @@
    "known_weak": 3,
    "patterns": [],
    "registered": []
+  },
+  "value_yf": {
+   "label": "割安株（低PBR）",
+   "losses": 0,
+   "closed": 0,
+   "causes": [],
+   "known_weak": 0,
+   "patterns": [],
+   "registered": []
   }
  }
 }

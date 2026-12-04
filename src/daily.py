@@ -19,10 +19,10 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import analysis, data, diagnose, features, fundamentals, journal, postmortem, private
+from . import analysis, data, diagnose, features, fundamentals, journal, postmortem, private, yfund
 from .engine import BENCH, Panel, simulate, stats
 from .research import load_config, save_config, sid_of
-from .strategies import FORWARD_ONLY, LABELS, build_signal
+from .strategies import FORWARD_ONLY, LABELS, PRIVATE, build_signal
 from .universe import ROOT, load_all_listed
 
 DOCS = os.path.join(ROOT, "docs", "data")
@@ -146,9 +146,9 @@ def run() -> None:
         print(f"{ds} は公開中の判定（{prev_today['date']}）より古いため、書き出さずに終了します", flush=True)
         return
     # --- 非公開の戦略（割安株などJ-Quants由来）の記録は、暗号化した非公開データ側に置く（src/private.py）
-    priv_ids = {sid_of(x) for x in cfg.get("adopted", []) + cfg.get("watch", []) if x["name"] in FORWARD_ONLY}
+    priv_ids = {sid_of(x) for x in cfg.get("adopted", []) + cfg.get("watch", []) if x["name"] in PRIVATE}
     can_keep = bool(private.passphrase()) or not os.environ.get("GITHUB_ACTIONS")   # 非公開データを残せる環境か
-    priv = private.load() if can_keep else None
+    priv = private.load() if can_keep and priv_ids else None
     moved = [x for x in ledger["signals"] if x["strategy"] in priv_ids]
     if moved and can_keep:   # 以前は公開の台帳にあった記録を非公開側へ移す（記録は消さない）
         priv = priv or {}
@@ -197,10 +197,12 @@ def run() -> None:
                 d = pd.Timestamp(s["date"])
                 if s["strategy"] == sid and s["code"] in sig.columns and d in sig.index:
                     sig.at[d, s["code"]] = True
-            if fundamentals.load().empty:
+            source = {"value": fundamentals, "value_yf": yfund}[name]
+            if source.load().empty:
                 # 決算データが無い（GitHub上の自動実行）: 新しい候補は出さず、前回このPCで出した候補を表示し続ける
                 cands = []
-                carried = next((x for x in (priv or {}).get("strategies", []) if x.get("id") == sid), None)
+                saved = (priv or {}) if sid in priv_ids else prev_today
+                carried = next((x for x in saved.get("strategies", []) if x.get("id") == sid), None)
             else:
                 held = set(simulate(p, sig, score, ex, cost=cost, include_open=True).query("reason == 'open'")["code"])
                 cands = [c for c in cands if c not in held][: spec.get("max_signals", 5)]   # 保有中を除き、上位だけ記録

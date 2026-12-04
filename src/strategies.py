@@ -227,15 +227,42 @@ def lowvol(p: Panel, base: pd.DataFrame, look=60, bottom=0.10, hold=20, **_):
     return sig, -vol, ExitSpec(stop_pct=0.9, max_hold=hold)
 
 
+def value_yf(p: Panel, base: pd.DataFrame, pbr_max=0.6, stop_atr=4.0, max_hold=60, **_):
+    """割安株（Yahoo Finance版）: PBR（株価÷1株純資産）が低い銘柄を買い、1〜3か月持つ。フォワードテスト専用。
+
+    1株純資産は src/yfund.py が取得した最新値なので、この関数の結果で正しいのは「最新の日」だけ。
+    直近半年に株式分割した銘柄は、1株あたりの数字が分割後の基準に直っていないことがあるので使わない。"""
+    from . import yfund
+    f = yfund.load()
+    none = pd.DataFrame(False, index=p.dates, columns=p.codes)
+    zero = pd.DataFrame(0.0, index=p.dates, columns=p.codes)
+    ex = ExitSpec(stop_atr=stop_atr, max_hold=max_hold)
+    if f.empty:
+        return none, zero, ex
+    f = f.reindex(p.codes)
+    c = p.c.iloc[-1]
+    pbr = (c / f["bps"]).where(f["bps"] > 0)
+    split = pd.to_datetime(f["last_split"]) >= p.dates[-1] - pd.Timedelta(days=183)
+    # PBR0.1倍未満・配当利回り8%超は、分割の取りこぼしや異常値を疑って除く
+    sane = (pbr > 0.1) & ~((f["div"].fillna(0) / c) > 0.08) & ~split.fillna(False)
+    sig, score = none.copy(), zero.copy()
+    sig.iloc[-1] = (base.iloc[-1] & sane & (pbr < pbr_max)).fillna(False).to_numpy(dtype=bool)
+    rng = np.random.default_rng(int(p.dates[-1].strftime("%Y%m%d")))     # 偏りなく選ぶ（順位は日付で決まる乱数）
+    score.iloc[-1] = rng.random(len(p.codes))
+    return sig, score, ex
+
+
 STRATEGIES = {"pullback": pullback, "breakout": breakout, "gap_drift": gap_drift}
 # 調査中の戦略（学習期間の予選を通るまで、毎日の検証・判定には入れない）
 CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_reversal,
               "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
-FORWARD_ONLY = {"value": value}
+FORWARD_ONLY = {"value": value, "value_yf": value_yf}
+# 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
+PRIVATE = {"value"}
 
 LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_drift": "窓開け上昇の追随",
-          "value": "割安株（低PBR）", "trend_vcp": "トレンド＋収縮ブレイク（ミネルヴィニ流）",
+          "value": "割安株（低PBR）", "value_yf": "割安株（低PBR）", "trend_vcp": "トレンド＋収縮ブレイク（ミネルヴィニ流）",
           "qulla": "急騰株のもみ合い放れ（クラマギー流）", "bnf_reversal": "25日線乖離の逆張り・半値戻しで利確（BNF流）",
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
           "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株"}

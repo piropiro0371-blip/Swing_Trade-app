@@ -48,8 +48,8 @@
       "passed_backtest": false
     },
     {
-      "id": "value",
-      "name": "value",
+      "id": "value_yf",
+      "name": "value_yf",
       "label": "割安株（低PBR）",
       "params": {
         "pbr_max": 0.6,
