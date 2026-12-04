@@ -59,7 +59,9 @@ jobs:
       - name: 保存済みの企業指標を取り出す
         uses: actions/cache/restore@v4
         with:
-          path: data/cache/yfund.parquet
+          path: |
+            data/cache/yfund.parquet
+            data/cache/earnings.parquet
           key: yfund-${{ github.run_id }}
           restore-keys: yfund-
 
@@ -67,11 +69,17 @@ jobs:
         continue-on-error: true   # 取得に失敗しても、前回までの値で判定を続ける
         run: python -m src.yfund
 
+      - name: 決算発表予定日を更新（JPX。決算直後の銘柄を対象外にするため）
+        continue-on-error: true   # 取得に失敗しても、前回までの一覧で判定を続ける
+        run: python -m src.earnings
+
       - name: 企業指標を次回のために保存
         if: ${{ always() && hashFiles('data/cache/yfund.parquet') != '' }}
         uses: actions/cache/save@v4
         with:
-          path: data/cache/yfund.parquet
+          path: |
+            data/cache/yfund.parquet
+            data/cache/earnings.parquet
           key: yfund-${{ github.run_id }}
 
       - name: 判定とフォワードテストの更新（フォワードの負けの分析と仮説の登録を含む）

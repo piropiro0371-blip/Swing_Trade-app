@@ -19,7 +19,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import analysis, data, diagnose, features, fundamentals, journal, postmortem, private, yfund
+from . import analysis, data, diagnose, earnings, features, fundamentals, journal, postmortem, private, yfund
 from .engine import BENCH, Panel, simulate, stats
 from .research import load_config, save_config, sid_of
 from .strategies import FORWARD_ONLY, LABELS, PRIVATE, build_signal
@@ -166,6 +166,9 @@ def run() -> None:
                 "market": m["market"] if m is not None else "", "sector": m["sector"] if m is not None else ""}
 
     strategies_out = []
+    cal = earnings.Calendar(today, p.dates)   # 決算直後の銘柄は売買の対象外（src/earnings.py）
+    if not cal.available:
+        print("決算発表日の一覧が無いため、今回は新しい買い候補を出しません（python -m src.earnings を確認）", flush=True)
     entries = [(s, True) for s in cfg.get("adopted", [])] + [(s, False) for s in cfg.get("watch", [])]
     j = journal.load()
     val = {s.get("id", s["name"]): s for s in _load_json(os.path.join(DOCS, "validation.json"), {"strategies": []})["strategies"]}
@@ -190,6 +193,20 @@ def run() -> None:
         codes = row.index[row.to_numpy()]
         cands = sorted(codes, key=lambda c: -float(score.iloc[-1][c]) if np.isfinite(score.iloc[-1][c]) else 0)
         cand_date, carried = ds, None
+        excluded = []
+
+        def eligible(codes_):
+            """決算直後（と、買う日に決算発表がある銘柄）を外す。外した銘柄は台帳の excluded に控える。"""
+            if not cal.available:
+                return []
+            keep = []
+            for c_ in codes_:
+                why = cal.blocked(c_)
+                if why:
+                    excluded.append({"code": c_, "name": info(c_)["name"], "why": why})
+                else:
+                    keep.append(c_)
+            return keep
         if name in FORWARD_ONLY:
             # フォワード専用の戦略: 売買の再現は台帳の記録から行う（決算データが無い環境でも追跡を続けられる）
             sig = pd.DataFrame(False, index=p.dates, columns=p.codes)
@@ -205,7 +222,14 @@ def run() -> None:
                 carried = next((x for x in saved.get("strategies", []) if x.get("id") == sid), None)
             else:
                 held = set(simulate(p, sig, score, ex, cost=cost, include_open=True).query("reason == 'open'")["code"])
-                cands = [c for c in cands if c not in held][: spec.get("max_signals", 5)]   # 保有中を除き、上位だけ記録
+                cands = eligible([c for c in cands if c not in held])[: spec.get("max_signals", 5)]   # 保有中と決算直後を除き、上位だけ記録
+        if name not in FORWARD_ONLY:
+            cands = eligible(cands)
+        if sid not in priv_ids:      # 外した銘柄の控え（後で、除外が良かったかを確かめるため。成績には入れない）
+            have = {(x["date"], x["code"], x["strategy"]) for x in ledger.get("excluded", [])}
+            ledger.setdefault("excluded", []).extend(
+                {"date": ds, "code": x["code"], "strategy": sid, "why": x["why"]}
+                for x in excluded if (ds, x["code"], sid) not in have)
         n_cands = len(cands)
         cand_out = []
         for rank, code in enumerate(cands, 1):
@@ -221,7 +245,7 @@ def run() -> None:
                 by_risk = int(risk_yen // (stop_w * lot)) * lot if risk_yen and stop_w > 0 else by_slot
                 shares = min(by_slot, by_risk)                # 損切り時の損失が上限に収まる株数
                 skip = "" if shares > 0 else ("1銘柄の枠を超過" if by_slot == 0 else "損失上限を超過")
-                cand_out.append({**info(code), "rank": rank, "close": _r(c), "atr": _r(a, 2),
+                cand_out.append({**info(code), "rank": rank, "close": _r(c), "atr": _r(a, 2), "next_earnings": cal.next_date(code),
                                  "stop": _r(c - ex.stop_atr * a), "stop_pct": _r(-ex.stop_atr * a / c * 100),
                                  "shares": shares, "amount": round(shares * c),
                                  "affordable": shares > 0, "skip": skip,
@@ -306,6 +330,7 @@ def run() -> None:
             "regime_required": bool(params.get("regime", False)),
             "n_candidates": n_cands, "candidates": cand_out,
             "forward_only": name in FORWARD_ONLY, "cand_date": cand_date, "postmortem": pm_sum,
+            "excluded": excluded[:30], "n_excluded": len(excluded), "earnings_ok": cal.available,
             "open": open_rows, "closed": closed_rows,
             "forward": {"all": {k: v for k, v in s_all.items() if k != "yearly"},
                         "top": {k: v for k, v in s_top.items() if k != "yearly"}},
@@ -370,7 +395,7 @@ def run() -> None:
             continue
         s = tail[code]
         m = info(code)
-        quotes[code] = {"n": m["name"], "m": m["market"], "g": m["sector"], "c": [_r(x) for x in s.to_numpy()],
+        quotes[code] = {"e": cal.next_date(code), "n": m["name"], "m": m["market"], "g": m["sector"], "c": [_r(x) for x in s.to_numpy()],
                         "a": _r(float(atr_now[code]), 2), "s5": _r(float(sma5[code])),
                         "k": [_r(float(snap.at[code, k]), 2) for k in analysis.SNAP_COLS]}
     _dump(os.path.join(DOCS, "quotes.json"),

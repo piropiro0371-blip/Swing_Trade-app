@@ -262,6 +262,7 @@ function ruleText(s){
   }
   for (const f of (s.filters_text || [])) out.buy.push(`【学習で追加した絞り込み】${f}`);
   if (p.regime) out.buy.push("TOPIX連動ETFが200日移動平均より上（市場全体が上昇基調）のときだけ買う");
+  out.buy.push("決算発表日から5営業日以内の銘柄と、買う日に決算発表がある銘柄は対象外（2026-12-04から。バックテストには反映していない）");
   out.buy.push("条件を満たした日の翌営業日、寄り付きに成行で買う");
   out.sell.push(`損切り：買値から「ATR（1日の平均的な値幅）×${e.stop_atr}」下に逆指値を置く`);
   if (e.trail_atr) out.sell.push(`買った後の終値の最高値から「ATR×${e.trail_atr}」下へ、逆指値を毎日引き上げる（下げることはしない）`);
@@ -302,6 +303,9 @@ function renderToday(){
     h += `<div class="card"><h2>${esc(s.label)} ${stageBadge(s)}
       <span class="badge">候補 ${s.n_candidates}銘柄</span></h2>`;
     if (s.forward_only) h += `<div class="note">10年分の検証ができていない、フォワードテスト専用の戦略です。以前の約1年の調査で有望と出たため、実際の相場で通用するかを記録しています。1株純資産は Yahoo Finance の値で、週に1回取り直します（2026-12-04 から。それ以前の記録は別の取得元のため引き継いでいません）${s.cand_date ? `（候補は ${esc(s.cand_date)} 時点）` : ""}。</div>`;
+    if (s.earnings_ok === false) h += `<p class="empty" style="color:var(--caution)">決算発表日の一覧が取得できていないため、新しい候補を出していません。</p>`;
+    if (s.n_excluded) h += `<details><summary class="note" style="cursor:pointer">決算直後などで対象外にした銘柄（${s.n_excluded}件）</summary>
+      <div class="note">${s.excluded.map(x => `${esc(x.code)} ${esc(x.name)}：${esc(x.why)}`).join("<br>")}</div></details>`;
     if (!s.candidates.length) {
       h += `<p class="empty">${blocked ? "市場全体が下落基調のため、この戦略は買いを出しません。" : "今日は条件を満たす銘柄がありません。"}</p>`;
     } else {
@@ -316,6 +320,7 @@ function renderToday(){
           <div><dt>損切り時の損失</dt><dd>${c.affordable && c.loss_if_stop != null ? "−"+yen(c.loss_if_stop)+"円" : "–"}</dd></div>
           <div><dt>出来高（20日平均比）</dt><dd>${c.vol_ratio ?? "–"}<small>倍</small></dd></div>
         </dl>
+        ${c.next_earnings ? `<div class="why" style="color:var(--sub);font-weight:400">次の決算発表予定：${esc(c.next_earnings)}</div>` : ""}
         ${c.affordable ? "" : `<div class="why">見送り：${esc(c.skip || "1銘柄の枠を超過")}</div>`}
       </article>`).join("") + `</div>`;
       h += `<div class="note">買う場合は翌営業日の寄り付きに成行。逆指値の目安は終値から計算した値で、実際は「買値 − ATR×${s.exit.stop_atr}」に置きます。${T.risk_yen ? `株数は、損切りに掛かったときの損失が資金の${(T.risk_pct*100).toFixed(0)}%（${yen(T.risk_yen)}円）以内に収まるように決めています。` : ""}</div>`;
@@ -625,7 +630,7 @@ function renderHold(){
   else {
     h += `<div class="tw"><table><tr><th class="l">銘柄</th><th>買値</th><th>現在値</th><th>損益</th><th>評価損益</th><th>日数</th><th class="l">判定</th><th></th></tr>`;
     hs.forEach((hd, i) => { const j = judge(hd);
-      h += `<tr><td class="name">${stk(hd.code, `<b>${esc(hd.code)}</b> ${esc(j.name||"")}`, {entry: hd.price, stop: j.stop ? Math.floor(j.stop) : null})}<br><span class="sub">${esc(hd.date)}・${hd.shares}株</span></td><td>${px(hd.price)}</td><td>${px(j.last)}</td>
+      h += `<tr><td class="name">${stk(hd.code, `<b>${esc(hd.code)}</b> ${esc(j.name||"")}`, {entry: hd.price, stop: j.stop ? Math.floor(j.stop) : null})}<br><span class="sub">${esc(hd.date)}・${hd.shares}株${Q && Q.q[hd.code] && Q.q[hd.code].e ? `・次の決算 ${esc(Q.q[hd.code].e)}` : ""}</span></td><td>${px(hd.price)}</td><td>${px(j.last)}</td>
         <td>${pct(j.pl)}</td><td>${j.yen==null?"–":`<span class="${j.yen>0?"pos":j.yen<0?"neg":""}">${yen(j.yen)}円</span>`}</td><td>${j.held==null||j.held>900?"–":j.held}</td>
         <td class="l"><b class="badge ${j.cls}">${esc(j.msg)}</b></td><td><button class="x" data-i="${i}" title="削除">✕</button></td></tr>`; });
     h += `</table></div><div class="note">逆指値は「買値 − ATR×倍率」を初期値とし、終値の最高値に合わせて引き上げた目安です。売ったら ✕ で削除してください。</div>`;

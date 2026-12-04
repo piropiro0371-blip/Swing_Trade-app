@@ -108,7 +108,9 @@ jobs:
         if: ${{ !startsWith(inputs.action, 'バックテスト') }}
         uses: actions/cache/restore@v4
         with:
-          path: data/cache/yfund.parquet
+          path: |
+            data/cache/yfund.parquet
+            data/cache/earnings.parquet
           key: yfund-${{ github.run_id }}
           restore-keys: yfund-
 
@@ -117,11 +119,18 @@ jobs:
         continue-on-error: true   # 取得に失敗しても、前回までの値で判定を続ける
         run: python -m src.yfund
 
+      - name: 決算発表予定日を更新（JPX。決算直後の銘柄を対象外にするため）
+        if: ${{ !startsWith(inputs.action, 'バックテスト') }}
+        continue-on-error: true   # 取得に失敗しても、前回までの一覧で判定を続ける
+        run: python -m src.earnings
+
       - name: 企業指標を次回のために保存
         if: ${{ always() && !startsWith(inputs.action, 'バックテスト') && hashFiles('data/cache/yfund.parquet') != '' }}
         uses: actions/cache/save@v4
         with:
-          path: data/cache/yfund.parquet
+          path: |
+            data/cache/yfund.parquet
+            data/cache/earnings.parquet
           key: yfund-${{ github.run_id }}
 
       - name: 今日の判定を更新

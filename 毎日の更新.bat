@@ -21,6 +21,7 @@ if errorlevel 1 goto :error
 echo [3/5] 企業指標（1株純資産）を更新します（週1回だけ約10分）...
 python -m src.yfund >> logs\local_update.log 2>&1
 if errorlevel 1 goto :error
+python -m src.earnings >> logs\local_update.log 2>&1
 
 echo [4/5] 判定とフォワードテストを更新します...
 python -m src.daily >> logs\local_update.log 2>&1
