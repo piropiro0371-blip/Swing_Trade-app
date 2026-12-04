@@ -127,6 +127,8 @@ class ExitSpec:
     stop_low: bool = False         # 損切りを「シグナルが出た日の安値」に置く（クラマギー流）。stop_pct より優先
     target_pct: float | None = None  # 利確の指値を「買値から何%上」に置く（例 0.10 = +10%）。target_atr より優先
     target_px: object = None       # 利確の指値をシグナルの日に値段で決める表（日付×銘柄。BNF流の「乖離の半値戻し」など）。最優先
+    be_pct: float | None = None    # 終値が「買値＋何%」に達したら、逆指値を建値（買値＋往復コスト）以上に引き上げる
+    be_atr: float | None = None    # 同じく、発動の条件を「買値＋ATRの何倍」で指定する
 
 
 def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
@@ -167,6 +169,8 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
             target = (TP[i, j] if TP is not None and np.isfinite(TP[i, j])
                       else entry * (1 + ex.target_pct) if ex.target_pct
                       else entry + ex.target_atr * atr if ex.target_atr else None)
+            be_at = (entry * (1 + ex.be_pct) if ex.be_pct
+                     else entry + ex.be_atr * atr if ex.be_atr else None)
             hi_close = entry
             exit_px = None
             reason = "open"
@@ -198,6 +202,8 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
                     hi_close = ck
                 if ex.trail_atr and a[k] > 0:
                     stop = max(stop, hi_close - ex.trail_atr * a[k])
+                if be_at is not None and ck >= be_at:   # 引き上げは終値で判定し、翌日から効く
+                    stop = max(stop, entry * (1 + 2 * cost))
                 if hit:
                     pending = "損切り"
                 elif sa is not None and ck > sa[k]:

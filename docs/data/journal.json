@@ -407,7 +407,13 @@
   "quiet_volume|{\"hold\": 20, \"vol_rank\": 1}|",
   "quiet_volume|{\"hold\": 20, \"vol_rank\": 5}|",
   "quiet_volume|{\"hold\": 10, \"vol_rank\": 1}|",
-  "quiet_volume|{\"hold\": 40, \"vol_rank\": 1}|"
+  "quiet_volume|{\"hold\": 40, \"vol_rank\": 1}|",
+  "breakout|{\"exit\": \"breakeven_+5%\", \"lookback\": 60, \"max_hold\": 40, \"regime\": false, \"trail_atr\": 2.0, \"vol_mult\": 2.5}|",
+  "breakout|{\"exit\": \"breakeven_+10%\", \"lookback\": 60, \"max_hold\": 40, \"regime\": false, \"trail_atr\": 2.0, \"vol_mult\": 2.5}|",
+  "breakout|{\"exit\": \"breakeven_ATR\\u00d71.5\", \"lookback\": 60, \"max_hold\": 40, \"regime\": false, \"trail_atr\": 2.0, \"vol_mult\": 2.5}|",
+  "gap_drift|{\"exit\": \"breakeven_+5%\", \"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"trail_atr\": 3.0, \"vol_mult\": 4.0}|",
+  "gap_drift|{\"exit\": \"breakeven_+10%\", \"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"trail_atr\": 3.0, \"vol_mult\": 4.0}|",
+  "gap_drift|{\"exit\": \"breakeven_ATR\\u00d71.5\", \"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"trail_atr\": 3.0, \"vol_mult\": 4.0}|"
  ],
  "extra_trials": 152,
  "entries": [
@@ -684,9 +690,21 @@
     "日本を含む41か国で確認された高出来高プレミアムも、直近の日本株では確認できなかった。論文の公表後に消えた可能性がある。"
    ],
    "result": "予選 7通り中 0通り通過"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "調査",
+   "title": "利益を守る売り方（逆指値の建値への引き上げ）の予選（6通り・H023）",
+   "body": "「何日も前に利益が出ているのに利確しないのはなぜか」という疑問を受けて、含み益が+5%・+10%・ATR×1.5に達したら逆指値を建値以上に引き上げる売り方を、高値ブレイクと窓開け追随で試した。合格ライン（200件以上・市場平均との差がプラス・t値2.0以上）は結果を見る前に固定。学習期間だけを使い、検証期間は見ていない。",
+   "lessons": [
+    "建値への引き上げは、損で終わる取引を減らす代わりに、建値付近で売らされる取引を増やす（高値ブレイクの+5%発動で、建値付近4%→13%、損65%→58%）。差し引きで平均の損益はほとんど変わらない。",
+    "早く引き上げるほど+15%超の大きな勝ちが減る（高値ブレイク6.2%→5.7%、窓開け追随10.5%→8.8%）。「勝率が上がる」と「成績が良くなる」は別物。",
+    "負けの原因は売り方より買い方にある、という前回までの結果と同じ。"
+   ],
+   "result": "予選 6通り中 0通り通過"
   }
  ],
- "trials_total": 560,
+ "trials_total": 566,
  "t_required": 3.0,
  "fwd_milestones": {}
 }
