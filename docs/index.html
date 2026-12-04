@@ -214,7 +214,7 @@ function aiBlock(code){
   if (!a) return `<h3>AI分析</h3><p class="note">この銘柄のAI分析はまだありません。必要なときは Claude に「銘柄を分析して」と頼んでください。</p>`;
   const li = x => `<ul class="plain">${x.map(v => `<li>${esc(v)}</li>`).join("")}</ul>`;
   return `<h3>AI分析 <span class="badge">情報の確かさ：${esc(a.confidence)}</span></h3>
-    <p class="note">${esc(AI.model)} が公開情報を調べて作成${esc(aiOld(a))}。誤りや古い情報を含むことがあります。売買の推奨ではなく、判定にも使っていません。</p>
+    <p class="note">${esc(a.model || AI.model)} が公開情報を調べて作成${esc(aiOld(a))}。誤りや古い情報を含むことがあります。売買の推奨ではなく、判定にも使っていません。</p>
     <p><b>${esc(a.summary)}</b></p>
     <dl class="sk-ai"><dt>業績と材料</dt><dd>${esc(a.business)}</dd><dt>値動き</dt><dd>${esc(a.chart)}</dd><dt>注意点</dt><dd>${li(a.risks)}</dd><dt>確認すること</dt><dd>${li(a.checks)}</dd></dl>
     <div class="sk-links">出典：${a.sources.filter(s => /^https:\/\//.test(s.url)).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("")}</div>`;

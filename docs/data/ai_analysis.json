@@ -27,7 +27,8 @@
      "title": "かぶ予報 チャート",
      "url": "https://kabuyoho.jp/reportChart?bcode=3092"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "6088",
@@ -50,7 +51,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/6088/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "3542",
@@ -78,7 +80,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/3542/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "8923",
@@ -106,7 +109,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/8923/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "3050",
@@ -130,7 +134,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/3050/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "3880",
@@ -157,7 +162,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/3880/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "4658",
@@ -181,7 +187,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/4658/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "5406",
@@ -208,7 +215,8 @@
      "title": "かぶ予報",
      "url": "https://kabuyoho.jp/report?bcode=5406"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "8860",
@@ -236,7 +244,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/8860/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "3865",
@@ -263,7 +272,8 @@
      "title": "株探 過去の決算記事",
      "url": "https://s.kabutan.jp/stocks/3865/news/k202511140139/"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "8338",
@@ -291,7 +301,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/8338/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   },
   {
    "code": "7256",
@@ -318,7 +329,8 @@
      "title": "みんかぶ 決算情報",
      "url": "https://s.minkabu.jp/stock/7256/settlement"
     }
-   ]
+   ],
+   "model": "Claude Sonnet 5.5"
   }
  ]
 }
