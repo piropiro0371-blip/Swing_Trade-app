@@ -144,6 +144,11 @@ dialog#stk::backdrop{background:rgba(20,28,26,.45)}
 .sk-ind dt{font-size:12px;color:var(--sub)}
 .sk-ind dd{margin:0;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
 .sk-ind dd small{display:block;font-weight:400;font-size:12px;color:var(--sub);line-height:1.5}
+.sk-ai{margin:8px 0 0}
+.sk-ai dt{font-size:12px;color:var(--sub);margin-top:8px}
+.sk-ai dd{margin:0;max-width:46em}
+.slip .ai{padding:0 14px 10px;font-size:13px;line-height:1.6}
+.slip .ai button{font:inherit;font-size:12px;color:var(--ai);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .sk-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px}
 footer{max-width:960px;margin:0 auto;padding:8px 16px 36px;color:var(--sub);font-size:12px;line-height:1.8}
 </style>
@@ -201,6 +206,19 @@ let T = null, V = null, Q = null, D = null, J = null, HY = null, M = null, PM = 
    J-Quantsの規約で分析結果を第三者へ継続的に配信できないため、data/private.enc は暗号化してある。
    合言葉はこの端末の中だけに保存し、外部には送らない。復号はブラウザの中（Web Crypto）で行う。 */
 const PKEY = "swing_private_pass_v1";
+let AI = null;   // 候補銘柄のAI分析（data/ai_analysis.json）。売買の判定には使わない
+const aiFor = code => AI ? AI.items.filter(x => x.code === code).sort((a, b) => a.basis_date.localeCompare(b.basis_date)).at(-1) : null;
+const aiOld = a => T && a.basis_date !== T.date ? `（${a.basis_date.slice(5).replace("-", "/")}時点の分析。今の判定日より古い）` : `（${a.basis_date.slice(5).replace("-", "/")}時点）`;
+function aiBlock(code){
+  const a = aiFor(code);
+  if (!a) return `<h3>AI分析</h3><p class="note">この銘柄のAI分析はまだありません。必要なときは Claude に「銘柄を分析して」と頼んでください。</p>`;
+  const li = x => `<ul class="plain">${x.map(v => `<li>${esc(v)}</li>`).join("")}</ul>`;
+  return `<h3>AI分析 <span class="badge">情報の確かさ：${esc(a.confidence)}</span></h3>
+    <p class="note">${esc(AI.model)} が公開情報を調べて作成${esc(aiOld(a))}。誤りや古い情報を含むことがあります。売買の推奨ではなく、判定にも使っていません。</p>
+    <p><b>${esc(a.summary)}</b></p>
+    <dl class="sk-ai"><dt>業績と材料</dt><dd>${esc(a.business)}</dd><dt>値動き</dt><dd>${esc(a.chart)}</dd><dt>注意点</dt><dd>${li(a.risks)}</dd><dt>確認すること</dt><dd>${li(a.checks)}</dd></dl>
+    <div class="sk-links">出典：${a.sources.filter(s => /^https:\/\//.test(s.url)).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("")}</div>`;
+}
 let UNLOCKED = false, PRIVCH = null, PRIV_STATE = "";
 const b64u8 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
 async function decryptBundle(env, pw){
@@ -320,6 +338,7 @@ function renderToday(){
           <div><dt>損切り時の損失</dt><dd>${c.affordable && c.loss_if_stop != null ? "−"+yen(c.loss_if_stop)+"円" : "–"}</dd></div>
           <div><dt>出来高（20日平均比）</dt><dd>${c.vol_ratio ?? "–"}<small>倍</small></dd></div>
         </dl>
+        ${aiFor(c.code) ? `<div class="ai"><span class="sub">AI分析${esc(aiOld(aiFor(c.code)))}：</span>${esc(aiFor(c.code).summary)} <button type="button" class="stk" data-code="${esc(c.code)}" data-stop="${esc(c.stop)}" data-focus="ai">詳しく見る</button></div>` : ""}
         ${c.next_earnings ? `<div class="why" style="color:var(--sub);font-weight:400">次の決算発表予定：${esc(c.next_earnings)}</div>` : ""}
         ${c.affordable ? "" : `<div class="why">見送り：${esc(c.skip || "1銘柄の枠を超過")}</div>`}
       </article>`).join("") + `</div>`;
@@ -725,6 +744,7 @@ async function openStock(code, ctx){
         <div class="sk-leg">${d ? `<span><i style="color:var(--up)"></i>陽線（上げた日）</span><span><i style="color:var(--down)"></i>陰線（下げた日）</span><span><i style="color:var(--ai)"></i>25日移動平均</span><span><i style="color:var(--caution)"></i>75日移動平均</span><span>下段は出来高</span>` : `<span>直近${dates.length}営業日の終値（ローソク足は、画面に出ている銘柄だけ用意しています）</span>`}</div>`
         : `<p class="note">この銘柄の株価データはありません（監視対象外）。</p>`}
       ${q && Q.cols ? `<h3>テクニカル指標（${esc(Q.dates.at(-1))} 終値時点）</h3>${indicators(q, Q.cols)}` : ""}
+      <div id="sk-ai">${aiBlock(code)}</div>
       <p class="note">読み取りは各指標の一般的な見方です。このシステムの10年分の検証では、これらの指標だけで市場平均を上回る力は確認できていません。判断材料の一つとして見てください。</p>
       <div class="sk-links">PER・PBRなどの業績指標と適時開示は外部サイトで：
         <a href="https://kabutan.jp/stock/?code=${encodeURIComponent(code)}" target="_blank" rel="noopener">株探</a>
@@ -743,10 +763,12 @@ async function openStock(code, ctx){
   }
   dlg.querySelector(".sk-x").onclick = () => dlg.close();
   if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  if (ctx.focus === "ai") dlg.querySelector("#sk-ai").scrollIntoView();
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("button.stk");
-  if (b) openStock(b.dataset.code, {entry: b.dataset.entry ? +b.dataset.entry : null, stop: b.dataset.stop ? +b.dataset.stop : null});
+  if (b) openStock(b.dataset.code, {entry: b.dataset.entry ? +b.dataset.entry : null, stop: b.dataset.stop ? +b.dataset.stop : null, focus: b.dataset.focus});
 });
 $("#stk").addEventListener("click", ev => { if (ev.target.id === "stk") ev.target.close(); });   // 外側を押すと閉じる
 
@@ -755,7 +777,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 window.addEventListener("offline", showOffline);
 
 (async () => {
-  [T, V, PM] = await Promise.all([get("today.json"), get("validation.json"), get("postmortem.json")]);
+  [T, V, PM, AI] = await Promise.all([get("today.json"), get("validation.json"), get("postmortem.json"), get("ai_analysis.json")]);
   if (!T) $("#asof").textContent = "判定データがまだありません";
   renderToday(); renderFwd(); renderBt(); renderRule(); renderHold();
   [D, J, HY, M] = await Promise.all([get("diagnosis.json"), get("journal.json"), get("hypotheses.json"), get("manual.json")]);

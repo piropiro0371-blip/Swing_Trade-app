@@ -23,8 +23,15 @@
 | 「自動更新が止まった」「画面を直して」 | `system-operator` | `src/daily.py`, `docs/index.html`, `.github/workflows/` |
 | 「新しい手法を調べて」「テクニックを学習して」 | `technique-scout` | `docs/data/hypotheses.json` |
 | 「負けの原因を調べて」「フォワードの失敗を分析して」 | `forward-analyst` | `docs/data/postmortem.json`, `docs/data/hypotheses.json` |
+| 「銘柄を分析して」「AI分析を更新して」 | `stock-analyst` | `docs/data/ai_analysis.json` |
 
 小さな質問や1ファイルの修正は、振り分けずにメインがそのまま対応してよい。
+
+## 候補銘柄のAI分析（2026-12-04 追加）
+
+- `docs/data/ai_analysis.json` に、候補銘柄の業績・材料・値動き・注意点を出典つきで書く（書き方は `.claude/agents/stock-analyst.md`）。画面の候補の札と銘柄の詳細に表示する。
+- **自動では更新しない**（ユーザーの判断で自動化はしていない）。依頼されたときに作る。古い分析は画面に「古い」と表示される。
+- 売買の推奨はしない。合否の判定・台帳・売買ルールには使わない。
 
 ## 決算直後は売買の対象外（2026-12-04 ユーザーの指示）
 
