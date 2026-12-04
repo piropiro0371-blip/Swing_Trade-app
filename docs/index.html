@@ -91,6 +91,9 @@ td.name{white-space:normal;min-width:9em;text-align:left}
 .note{font-size:13px;color:var(--sub);margin:8px 0 0;max-width:46em}
 ul.plain{margin:6px 0;padding-left:1.2em} ul.plain li{margin:2px 0}
 details summary{margin-top:10px}
+.prog{border-color:var(--rule2)}
+.bar{height:10px;border:1px solid var(--rule2);border-radius:5px;overflow:hidden;background:var(--paper);margin:4px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok)}
 
 /* 注文メモ：証券会社の注文画面に写す数字 */
 .slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
@@ -316,6 +319,7 @@ function renderToday(){
       <div><b>${pct(T.regime.ret20,1)}</b><span>TOPIX 直近20日の騰落</span></div>
       <div><b>${T.n_tradable}</b><span>予算内で買える銘柄数</span></div>
     </div>`;
+  h += progressCard("pullback");
   for (const s of T.strategies) {
     const blocked = s.regime_required && !T.regime.up;
     h += `<div class="card"><h2>${esc(s.label)} ${stageBadge(s)}
@@ -376,6 +380,27 @@ function pmBlock(s){
   return h;
 }
 
+/* ---- 注目する戦略の途中経過（決済30件で採否を判断する。2026-12-04 ユーザーの方針） ---- */
+const GOAL = 30;
+function progressCard(sid){
+  const s = T && T.strategies.find(x => sidOf(x) === sid);
+  if (!s) return "";
+  const a = s.forward.all, n = a.n || 0, op = s.open || [];
+  const real = a.yen100 || 0, unreal = op.reduce((v, r) => v + (r.yen100 || 0), 0);
+  const uAvg = op.length ? op.reduce((v, r) => v + r.ret, 0) / op.length : null;
+  const w = Math.min(100, n / GOAL * 100);
+  return `<div class="card prog"><h2>${esc(s.label)}の途中経過 <span class="badge">${n} / ${GOAL}件</span></h2>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${n}"><i style="width:${w}%"></i></div>
+    <div class="note">${n >= GOAL ? "決済が30件に達しました。市場平均を上回っていれば、システムが自動で「採用」に進めます。"
+      : `決済があと${GOAL - n}件たまったら、成績で採否を判断します（それまでは設定を変えません）。`}</div>
+    <div class="tw"><table><tr><th class="l"></th><th>件数</th><th>損益（100株ずつ）</th><th>平均損益</th><th>勝率</th><th>市場平均との差</th></tr>
+      <tr><td>確定した損益</td><td>${n}</td><td>${syen(real)}</td><td>${n ? frac(a.avg_ret) : "–"}</td><td>${n ? (a.win_rate*100).toFixed(0)+"%" : "–"}</td><td>${n ? frac(a.avg_excess) : "–"}</td></tr>
+      <tr><td>含み損益</td><td>${op.length}</td><td>${syen(unreal)}</td><td>${uAvg == null ? "–" : pct(uAvg)}</td><td>–</td><td>–</td></tr>
+      <tr><td><b>合計</b></td><td>${n + op.length}</td><td><b>${syen(real + unreal)}</b></td><td>–</td><td>–</td><td>–</td></tr>
+    </table></div>
+    <div class="note">${esc(T.date)} の終値時点。各シグナルを100株ずつ買った場合の金額です（コスト差引後）。含み損益は売るまで変わります。30件までは偶然の影響が大きく、良し悪しは判断できません。</div></div>`;
+}
+
 function renderFwd(){
   const el = $("#fwd");
   if (!T) { el.innerHTML = `<div class="card">データがありません。</div>`; return; }
@@ -383,6 +408,7 @@ function renderFwd(){
     <div>${esc(T.forward_start)} 以降に、このシステムが<b>その日の時点で</b>出した買いシグナルを台帳に記録し、ルール通りに売買したと仮定した成績です。
     過去データへの当てはめ（バックテスト）と違い、後から都合よく調整できないので、ルールが本当に通用するかを確かめる材料になります。
     「上位のみ」は、資金の都合で実際に買える順位（${T.max_positions}位まで）に絞った成績です。</div></div>`;
+  h += progressCard("pullback");
   for (const s of T.strategies) {
     const a = s.forward.all, t = s.forward.top;
     const v = V && V.strategies.find(x => sidOf(x) === sidOf(s));
@@ -557,7 +583,16 @@ function renderManual(){
       <tr><td>学習サイクル</td><td class="name">全設定の再検証 → 負けの原因分析 → 改善案の採点 → 学習ノートに記録</td><td>約10分</td><td class="l">バックテスト・学習タブ</td></tr>
       <tr><td>今日の判定を更新</td><td class="name">最新の株価で買い候補とフォワードテストを更新</td><td>約3分</td><td class="l">今日の判定タブ</td></tr>
     </table></div>
-    <div class="note">初回や、保存済みの株価データが消えた後は、10年分の取得のために約25分余計にかかります。手動のバックテストは参考で、戦略の採用・不採用には影響しません。試した回数は「試した仮説の数」に加算されます（何度も試すと、偶然良い結果が出やすくなるためです）。</div></div>`;
+    <div class="note">初回や、保存済みの株価データが消えた後は、10年分の取得のために約25分余計にかかります。手動のバックテストは参考で、戦略の採用・不採用には影響しません。試した回数は「試した仮説の数」に加算されます（何度も試すと、偶然良い結果が出やすくなるためです）。</div></div>
+    <div class="card"><h2>AIの学習サイクル <span class="badge">Claude Opus 5.5</span></h2>
+    <div>上の学習サイクルは計算だけですが、こちらはクラウドのClaudeが、負けの原因の調査・新しい手法の調査・仮説の検証まで行います。Claude に「学習サイクルを回して」と頼むのと同じ内容です。</div>
+    <ul class="plain">
+      <li>下のボタンでルーティンのページを開く（claude.ai にサインインした状態で）</li>
+      <li>「今すぐ実行」を押す。30分〜1時間ほどで、結果が学習タブと研究リストに反映される</li>
+      <li>実行の様子と最後の報告は、ルーティンのページの実行履歴から見られる</li>
+    </ul>
+    <p><a class="b" style="display:inline-block;width:auto;padding:9px 18px;text-decoration:none" href="https://claude.ai/code/routines/trig_01WC9r5JijTFPTBfKcV1ppAo" target="_blank" rel="noopener">AIの学習サイクルを開く</a></p>
+    <div class="note">実行するたびに、Claudeの利用枠を使います（1回で5時間枠の1〜2割程度が目安）。押し目買いは、フォワードの決済が30件たまるまで設定を変えず、改良案の検証もしません。売買ルールや採用の設定は変えず、記録だけを追加します。</div></div>`;
 
   if (M && M.strategies) {
     h += `<div class="card"><h2>バックテストで変えられる設定</h2>
