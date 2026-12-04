@@ -278,11 +278,25 @@ def sector_pullback(p: Panel, base: pd.DataFrame, look=63, top=0.25, rsi_max=10,
     return sig, p.ret(126), ExitSpec(stop_atr=stop_atr, exit_above_sma=5, max_hold=max_hold)
 
 
+def quiet_volume(p: Panel, base: pd.DataFrame, vol_rank=1, window=50, hold=20, min_turnover=1e8, **_):
+    """出来高急増・値動き静か（高出来高プレミアム。Kaniel・Ozoguz・Starks 2012）: 当日の出来高が直近 window 日で
+    上位 vol_rank 位以内なのに、当日の騰落（市場との差）が全銘柄の中ほど60%に収まる銘柄を買い、hold 営業日持つ。
+    損切りは置かない（期限で売る）。（2026-12-04 調査）"""
+    from .engine import BENCH
+    liquid = base & (p.turnover(20) >= min_turnover)
+    top = p.v.rolling(window, min_periods=window).rank(ascending=False) <= vol_rank
+    r = p.ret(1)
+    rank = r.sub(r[BENCH], axis=0).rank(axis=1, pct=True)
+    sig = liquid & top & (rank > 0.2) & (rank < 0.8)
+    score = p.v / p.vol_avg(window)
+    return sig, score, ExitSpec(stop_pct=0.9, max_hold=hold)
+
+
 STRATEGIES = {"pullback": pullback, "breakout": breakout, "gap_drift": gap_drift}
 # 調査中の戦略（学習期間の予選を通るまで、毎日の検証・判定には入れない）
 CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_reversal,
               "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol,
-              "sector_pullback": sector_pullback}
+              "sector_pullback": sector_pullback, "quiet_volume": quiet_volume}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
 FORWARD_ONLY = {"value": value, "value_yf": value_yf}
 # 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
@@ -293,7 +307,7 @@ LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_
           "qulla": "急騰株のもみ合い放れ（クラマギー流）", "bnf_reversal": "25日線乖離の逆張り・半値戻しで利確（BNF流）",
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
           "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株",
-          "sector_pullback": "強い業種の中の押し目"}
+          "sector_pullback": "強い業種の中の押し目", "quiet_volume": "出来高急増・値動き静か"}
 
 # 検証で試すパラメータの組み合わせ（多すぎると「たまたま良い組」を拾うので絞っている）
 GRID = {
@@ -311,6 +325,7 @@ GRID = {
     "reversal": {"bottom": [0.03, 0.10], "hold": [3, 10]},
     "lowvol": {"bottom": [0.05, 0.20], "hold": [10, 40]},
     "sector_pullback": {"look": [21, 126], "top": [0.15, 0.4], "rsi_max": [5, 15]},
+    "quiet_volume": {"vol_rank": [1, 5], "hold": [10, 20, 40]},
 }
 
 

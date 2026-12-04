@@ -400,7 +400,14 @@
   "sector_pullback|{\"look\": 126, \"rsi_max\": 10, \"top\": 0.25}|",
   "etf_timing|{\"sma\": 200}|",
   "etf_timing|{\"sma\": 100}|",
-  "etf_timing|{\"sma\": 50}|"
+  "etf_timing|{\"sma\": 50}|",
+  "turn_of_month|{\"after\": 3, \"before\": 1}|",
+  "turn_of_month|{\"after\": 2, \"before\": 3}|",
+  "turn_of_month|{\"after\": 5, \"before\": 1}|",
+  "quiet_volume|{\"hold\": 20, \"vol_rank\": 1}|",
+  "quiet_volume|{\"hold\": 20, \"vol_rank\": 5}|",
+  "quiet_volume|{\"hold\": 10, \"vol_rank\": 1}|",
+  "quiet_volume|{\"hold\": 40, \"vol_rank\": 1}|"
  ],
  "extra_trials": 152,
  "entries": [
@@ -666,9 +673,20 @@
     "市場全体のETFは、移動平均で出入りするより持ち続けた方が学習期間では良かった。下落を避ける効果より、戻りに乗り遅れる損の方が大きい。"
    ],
    "result": "予選 6通り中 0通り通過"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "調査",
+   "title": "学習サイクル（手動・2回目）: H005と出来高急増・値動き静かの予選（7通り）",
+   "body": "月末・月初の季節性（3通り）と、出来高が急増して値動きが静かな銘柄（4通り）を学習期間だけで調べた。すべて予選落ちで、検証期間は見ていない。新しい手法の調査で H020〜H022 を研究リストに登録した。前回のサイクルから判定日が進んでいないため、新しい負けの事後検証は無し。",
+   "lessons": [
+    "月の変わり目の優位性は、2016〜2022年のTOPIX連動ETFでは見られなかった。",
+    "日本を含む41か国で確認された高出来高プレミアムも、直近の日本株では確認できなかった。論文の公表後に消えた可能性がある。"
+   ],
+   "result": "予選 7通り中 0通り通過"
   }
  ],
- "trials_total": 553,
+ "trials_total": 560,
  "t_required": 3.0,
  "fwd_milestones": {}
 }
