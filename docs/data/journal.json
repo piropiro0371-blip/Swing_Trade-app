@@ -440,7 +440,13 @@
   "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"sizing\": \"risk0.02_slots3\", \"trail_atr\": 3.0, \"vol_mult\": 4.0}|",
   "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"sizing\": \"risk0.03_slots1\", \"trail_atr\": 3.0, \"vol_mult\": 4.0}|",
   "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"sizing\": \"risk0.03_slots2\", \"trail_atr\": 3.0, \"vol_mult\": 4.0}|",
-  "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"sizing\": \"risk0.03_slots3\", \"trail_atr\": 3.0, \"vol_mult\": 4.0}|"
+  "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"sizing\": \"risk0.03_slots3\", \"trail_atr\": 3.0, \"vol_mult\": 4.0}|",
+  "crash_capitulation|{\"bench_drop5\": -0.05, \"bottom\": 0.1, \"hold\": 5}|",
+  "crash_capitulation|{\"bench_drop5\": -0.05, \"bottom\": 0.1, \"hold\": 10}|",
+  "crash_capitulation|{\"bench_drop5\": -0.05, \"bottom\": 0.1, \"hold\": 20}|",
+  "sector_rel_reversal|{\"bottom\": 0.05, \"hold\": 20, \"look\": 20, \"sector_up\": false}|",
+  "sector_rel_reversal|{\"bottom\": 0.1, \"hold\": 20, \"look\": 20, \"sector_up\": false}|",
+  "sector_rel_reversal|{\"bottom\": 0.05, \"hold\": 20, \"look\": 20, \"sector_up\": true}|"
  ],
  "extra_trials": 152,
  "entries": [
@@ -741,9 +747,20 @@
     "市場平均に勝てない売買ルールでリスクを上げても、資金は増えず、落ち込みが深くなるだけ。資金を増やすには、まず市場平均に勝つ買い方が要る。"
    ],
    "result": "27通り中、学習期間でTOPIXを上回る設定 0"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "調査",
+   "title": "学習サイクル（AI）: H022・H024の予選（6通り）",
+   "body": "市場全体の急落時に特に売られた銘柄を買う（H022、保有5・10・20日の3通り）と、同じ業種の中で直近20日に出遅れた銘柄を買う（H024、3通り）を学習期間（2016-12〜2022）だけで調べた。合格ライン（200件以上・市場平均との差がプラス・シグナル日ごとのt値2.0以上）は結果を見る前に固定。すべて予選落ちで、検証期間は見ていない。新しい手法の調査で H024〜H026 を研究リストに登録した。note が空のフォワードの負けは無かった。",
+   "lessons": [
+    "H022は市場平均との差 +0.50〜+0.66% とプラスだが、急落のシグナル日が6年で11〜15日しかなく t値は +0.18〜+0.47。偶然と区別できない。コロナ急落を除いても差は残るが、確かめるには局面の数が足りない。",
+    "H024は業種で調整しても逆張りは市場平均に負けた（差 -0.62〜-1.23%）。『業種は強いのに1銘柄だけ下げた』が最も悪く t値 -2.29。銘柄固有の下げは1か月では戻らず続きやすい。"
+   ],
+   "result": "予選 6通り中 0通り通過"
   }
  ],
- "trials_total": 593,
+ "trials_total": 599,
  "t_required": 3.0,
  "fwd_milestones": {}
 }
