@@ -778,7 +778,7 @@
   "pullback": {
    "label": "押し目買い",
    "losses": 4,
-   "closed": 18,
+   "closed": 20,
    "causes": [
     {
      "id": "stock",
