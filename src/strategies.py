@@ -207,6 +207,28 @@ def kahanshin(p: Panel, base: pd.DataFrame, max_hold=5, **_):
     return sig, p.ret(126), ExitSpec(stop_low=True, max_hold=max_hold)
 
 
+def ma5_turn(p: Panel, base: pd.DataFrame, rr=1.5, low_look=5, max_hold=20, **_):
+    """株タン（YouTube「資金30万から始めるスイングトレード」2026-07）の押し目の型（日足に直したもの）:
+    100日線より上・100日線が上向き（週足20週線の右肩上がりの代わり）・20日線より上で、前日まで5日線の下にあった株価が、
+    上向きの5日線を、実体のしっかりした陽線（実体が値幅の半分以上）の終値で上抜けた日に買いシグナル。
+    銘柄の条件: 20日平均出来高30万株以上・1日の値幅（ATR）が株価の2〜5%。
+    損切り: 直近 low_look 日の安値を下回ったら（逆指値）、または終値が20日線を割ったら翌朝売る。
+    利確: 買値＋（買値−損切り）×rr の指値（リスクリワード1:rr）。max_hold 営業日で手仕舞う。（2026-12-10 調査）"""
+    c, o, h, l, s5 = p.c, p.o, p.h, p.l, p.sma(5)
+    s20, s100 = p.sma(20), p.sma(100)
+    trend = (c > s100) & (s100 > s100.shift(5)) & (c > s20)
+    cross = (c.shift(1) <= s5.shift(1)) & (c > s5) & (s5 > s5.shift(1))
+    rng = (h - l).replace(0, np.nan)
+    body = (c > o) & ((c - o) / rng >= 0.5)
+    atrp = p.atr(14) / c
+    liq = (p.vol_avg(20) >= 300_000) & (atrp >= 0.02) & (atrp <= 0.05)
+    sig = base & trend & cross & body & liq
+    stop = l.rolling(low_look, min_periods=low_look).min()
+    # 翌朝の寄り付きで買う前提なので、利確の値段は終値を買値の目安にして決める
+    target = c + (c - stop) * rr
+    return sig, p.ret(126), ExitSpec(stop_px=stop, target_px=target.where(stop < c), exit_below_sma=20, max_hold=max_hold)
+
+
 def reversal(p: Panel, base: pd.DataFrame, look=5, bottom=0.05, hold=5, **_):
     """短期リバーサル（日本株で学術的に確認されている、売られすぎた株の反発。Iihara・Kato・Tokunaga 2004 など）:
     買える銘柄の中で、直近 look 日の下落率が下位 bottom（既定5%）に入った銘柄を買い、hold 営業日持って売る。
@@ -296,7 +318,7 @@ STRATEGIES = {"pullback": pullback, "breakout": breakout, "gap_drift": gap_drift
 # 調査中の戦略（学習期間の予選を通るまで、毎日の検証・判定には入れない）
 CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_reversal,
               "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol,
-              "sector_pullback": sector_pullback, "quiet_volume": quiet_volume}
+              "sector_pullback": sector_pullback, "quiet_volume": quiet_volume, "ma5_turn": ma5_turn}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
 FORWARD_ONLY = {"value": value, "value_yf": value_yf}
 # 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
@@ -307,7 +329,7 @@ LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_
           "qulla": "急騰株のもみ合い放れ（クラマギー流）", "bnf_reversal": "25日線乖離の逆張り・半値戻しで利確（BNF流）",
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
           "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株",
-          "sector_pullback": "強い業種の中の押し目", "quiet_volume": "出来高急増・値動き静か"}
+          "sector_pullback": "強い業種の中の押し目", "quiet_volume": "出来高急増・値動き静か", "ma5_turn": "5日線の上抜けで買う押し目（株タン流）"}
 
 # 検証で試すパラメータの組み合わせ（多すぎると「たまたま良い組」を拾うので絞っている）
 GRID = {

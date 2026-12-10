@@ -129,6 +129,7 @@ class ExitSpec:
     target_px: object = None       # 利確の指値をシグナルの日に値段で決める表（日付×銘柄。BNF流の「乖離の半値戻し」など）。最優先
     be_pct: float | None = None    # 終値が「買値＋何%」に達したら、逆指値を建値（買値＋往復コスト）以上に引き上げる
     be_atr: float | None = None    # 同じく、発動の条件を「買値＋ATRの何倍」で指定する
+    stop_px: object = None         # 損切りの値段をシグナルの日に決める表（日付×銘柄。「直近の安値」など）。最優先
 
 
 def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
@@ -141,6 +142,7 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
     SA = p.sma(ex.exit_above_sma).to_numpy(dtype="float64") if ex.exit_above_sma else None
     SB = p.sma(ex.exit_below_sma).to_numpy(dtype="float64") if ex.exit_below_sma else None
     TP = ex.target_px.to_numpy(dtype="float64") if ex.target_px is not None else None
+    SP = ex.stop_px.to_numpy(dtype="float64") if ex.stop_px is not None else None
     n = len(p.dates)
     rows = []
     cols = np.flatnonzero(E.any(axis=0))
@@ -157,7 +159,9 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
             atr = a[i]
             if not (entry > 0) or not (atr > 0):
                 continue
-            if ex.stop_low:
+            if SP is not None and np.isfinite(SP[i, j]):
+                stop = SP[i, j]
+            elif ex.stop_low:
                 stop = l[i]
             elif ex.stop_pct:
                 stop = entry * (1 - ex.stop_pct)
