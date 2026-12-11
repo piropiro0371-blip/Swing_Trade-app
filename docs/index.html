@@ -214,7 +214,7 @@ const aiFor = code => AI ? AI.items.filter(x => x.code === code).sort((a, b) => 
 const aiOld = a => T && a.basis_date !== T.date ? `（${a.basis_date.slice(5).replace("-", "/")}時点の分析。今の判定日より古い）` : `（${a.basis_date.slice(5).replace("-", "/")}時点）`;
 function aiBlock(code){
   const a = aiFor(code);
-  if (!a) return `<h3>AI分析</h3><p class="note">この銘柄のAI分析はまだありません。必要なときは Claude に「銘柄を分析して」と頼んでください。</p>`;
+  if (!a) return `<h3>AI分析</h3><p class="note">この銘柄のAI分析はまだありません。候補に出た銘柄は、平日の21時ごろに自動で分析されます。</p>`;
   const li = x => `<ul class="plain">${x.map(v => `<li>${esc(v)}</li>`).join("")}</ul>`;
   return `<h3>AI分析 <span class="badge">情報の確かさ：${esc(a.confidence)}</span></h3>
     <p class="note">${esc(a.model || AI.model)} が公開情報を調べて作成${esc(aiOld(a))}。誤りや古い情報を含むことがあります。売買の推奨ではなく、判定にも使っていません。</p>
