@@ -1042,18 +1042,107 @@
     "hi52": "-49.6%"
    },
    "note": ""
+  },
+  {
+   "key": "pullback|3542|2026-12-02",
+   "strategy": "pullback",
+   "label": "押し目買い",
+   "code": "3542",
+   "analyzed": "2026-12-14",
+   "signal_date": "2026-12-02",
+   "exit_date": "2026-12-11",
+   "ret": -0.1395,
+   "mkt": -0.0415,
+   "excess": -0.0979,
+   "reason": "損切り(窓)",
+   "hold": 7,
+   "mfe": 0.0126,
+   "mae": -0.1532,
+   "causes": [
+    "gap",
+    "stock"
+   ],
+   "cause_text": [
+    "窓開けで逆指値を飛び越えた",
+    "銘柄固有の下げ（市場平均より大きく負けた）"
+   ],
+   "weak_spots": [],
+   "features": {
+    "atr_pct": "4.6%",
+    "turnover": "0.5億円",
+    "price": "1,593円",
+    "ret5": "-6.6%",
+    "ret20": "-10.0%",
+    "ret126": "+15.7%",
+    "dist200": "+1.8%",
+    "vol_ratio": "1.1倍",
+    "mkt_ret20": "-0.3%",
+    "mkt_dist200": "+1.0%",
+    "rsi14": "46",
+    "dev25": "-4.0%",
+    "macd_hist": "-0.83%",
+    "bb_pos": "-0.66",
+    "hi52": "-30.4%"
+   },
+   "note": ""
+  },
+  {
+   "key": "pullback|7752|2026-12-08",
+   "strategy": "pullback",
+   "label": "押し目買い",
+   "code": "7752",
+   "analyzed": "2026-12-14",
+   "signal_date": "2026-12-08",
+   "exit_date": "2026-12-11",
+   "ret": -0.0182,
+   "mkt": -0.0246,
+   "excess": 0.0064,
+   "reason": "反発で売り",
+   "hold": 2,
+   "mfe": 0.0217,
+   "mae": -0.0298,
+   "causes": [
+    "stock"
+   ],
+   "cause_text": [
+    "銘柄固有の下げ（市場平均より大きく負けた）"
+   ],
+   "weak_spots": [],
+   "features": {
+    "atr_pct": "2.3%",
+    "turnover": "29.2億円",
+    "price": "1,618円",
+    "ret5": "-2.1%",
+    "ret20": "-2.0%",
+    "ret126": "+7.5%",
+    "dist200": "+6.7%",
+    "vol_ratio": "0.7倍",
+    "mkt_ret20": "+1.9%",
+    "mkt_dist200": "+0.3%",
+    "rsi14": "40",
+    "dev25": "-2.7%",
+    "macd_hist": "+0.05%",
+    "bb_pos": "-0.43",
+    "hi52": "-13.8%"
+   },
+   "note": ""
   }
  ],
  "strategies": {
   "pullback": {
    "label": "押し目買い",
-   "losses": 5,
-   "closed": 19,
+   "losses": 7,
+   "closed": 29,
    "causes": [
     {
      "id": "stock",
      "text": "銘柄固有の下げ（市場平均より大きく負けた）",
-     "n": 4
+     "n": 6
+    },
+    {
+     "id": "gap",
+     "text": "窓開けで逆指値を飛び越えた",
+     "n": 1
     },
     {
      "id": "market",
