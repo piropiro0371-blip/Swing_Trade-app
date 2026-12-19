@@ -1302,18 +1302,61 @@
     "hi52": "-44.8%"
    },
    "note": ""
+  },
+  {
+   "key": "pullback|7272|2026-12-10",
+   "strategy": "pullback",
+   "label": "押し目買い",
+   "code": "7272",
+   "analyzed": "2026-12-18",
+   "signal_date": "2026-12-10",
+   "exit_date": "2026-12-18",
+   "ret": -0.023,
+   "mkt": 0.012,
+   "excess": -0.035,
+   "reason": "反発で売り",
+   "hold": 5,
+   "mfe": 0.0089,
+   "mae": -0.0382,
+   "causes": [
+    "stock"
+   ],
+   "cause_text": [
+    "銘柄固有の下げ（市場平均より大きく負けた）"
+   ],
+   "weak_spots": [
+    "市場全体の直近20日騰落が「低い（-0.4% 未満）」（バックテストでは市場平均との差 -0.45%、最も良い区分は +0.19%）"
+   ],
+   "features": {
+    "atr_pct": "2.2%",
+    "turnover": "75.3億円",
+    "price": "1,782円",
+    "ret5": "-3.4%",
+    "ret20": "-0.3%",
+    "ret126": "+48.5%",
+    "dist200": "+22.2%",
+    "vol_ratio": "0.9倍",
+    "mkt_ret20": "-1.0%",
+    "mkt_dist200": "+0.3%",
+    "rsi14": "48",
+    "dev25": "-0.3%",
+    "macd_hist": "+0.03%",
+    "bb_pos": "-0.18",
+    "hi52": "-10.3%"
+   },
+   "note": ""
   }
  ],
  "strategies": {
   "pullback": {
    "label": "押し目買い",
-   "losses": 8,
-   "closed": 31,
+   "losses": 9,
+   "closed": 28,
    "causes": [
     {
      "id": "stock",
      "text": "銘柄固有の下げ（市場平均より大きく負けた）",
-     "n": 7
+     "n": 8
     },
     {
      "id": "gap",
@@ -1336,7 +1379,7 @@
      "n": 1
     }
    ],
-   "known_weak": 5,
+   "known_weak": 6,
    "patterns": [],
    "registered": []
   },
