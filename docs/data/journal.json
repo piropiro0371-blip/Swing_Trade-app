@@ -558,9 +558,22 @@
   "tax_loss_rebound|{\"bottom\": 0.05, \"hold\": 10, \"when\": \"dec20\"}|",
   "tax_loss_rebound|{\"bottom\": 0.1, \"hold\": 10, \"when\": \"yearend\"}|",
   "tug_of_war|{\"hold\": 20, \"look\": 20, \"mode\": \"a\", \"top\": 0.1}|",
-  "tug_of_war|{\"hold\": 20, \"look\": 20, \"mode\": \"b\", \"top\": 0.1}|"
+  "tug_of_war|{\"hold\": 20, \"look\": 20, \"mode\": \"b\", \"top\": 0.1}|",
+  "pullback|{\"improve\": {\"limit\": 0.5}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"limit\": 1.0}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"stop_atr\": 5.0}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"stop_atr\": 1000000000.0}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"min_atr_pct\": 0.01}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"rel5_min\": -0.03}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"no_crash\": [5, 2.0]}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"rank\": \"ret126\"}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"rank\": \"low_atr\"}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"rank\": \"rel5\"}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"limit\": 1.0, \"no_crash\": [5, 2.0], \"stop_atr\": 1000000000.0}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"limit\": 1.0, \"no_crash\": [5, 2.0]}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|",
+  "pullback|{\"improve\": {\"limit\": 1.0, \"no_crash\": [5, 2.0], \"rank\": \"low_atr\", \"stop_atr\": 1000000000.0}, \"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|"
  ],
- "extra_trials": 152,
+ "extra_trials": 158,
  "entries": [
   {
    "date": "2026-11-13",
@@ -985,9 +998,23 @@
     "2026-12-23のフォワードの負け15件の事後検証: TOB進行中で株価が張り付いた銘柄が2件（H031として登録）、売り出し・監査意見など事前に公表済みの悪材料が2件、材料急騰直後の買いが最大5件。"
    ],
    "result": "予選 5通り中 0通り通過"
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "調査",
+   "title": "押し目買いの改良案の検証（13通り＋点検6通り）",
+   "body": "フォワードの決済が30件を超えたため、ユーザーの指示で改良案を検証した。定義・合格ライン・組み合わせの手順は結果を見る前に固定。第1段10通り（指値買い、損切り幅、値動きの無い銘柄の除外、市場につられた下げ、急落の除外、1日2銘柄の選び方）→ 効いた要素の組み合わせ3通り → 予選通過3案を本選（5基準）。スクリプトは scripts/study_pullback_improve.py。",
+   "lessons": [
+    "予選通過は指値を深く置く形（終値-1.0×ATR）とその組み合わせ。学習期間の市場平均との差は+0.37〜+0.50%（t2.8〜3.2）だが、本選は3案とも不合格（20万円運用の検証期間は-13.9%・取引0件・-0.2%）。",
+    "実際に出せる注文の形（約定するか分からない段階で上位2銘柄に指値を出す）に直すと、学習期間の平均は-0.10%で優位性が消えた。約定した取引の中から後で選ぶ集計は、成績を良く見せる。",
+    "日中に約定した取引では、市場平均の起点を当日始値にすると差が大きく見える。起点を当日終値にすると差は+0.37%→+0.06%。指値の研究では必ず両方を見る。",
+    "候補を1日2銘柄に絞る今の順位（半年騰落率が高い順）は、学習期間で平均-0.68%と全候補の-0.16%より悪い。値動きが小さい順は-0.22%で改善方向だが、改善のt値は1.18で確かとは言えず、マイナスのまま。",
+    "損切りを広げる・なくす、急落銘柄を外す改善は+0.04〜0.05%と小さい。市場につられた下げに絞る案は効果なし。TOBの張り付き銘柄を外す案（H031）は押し目買いの成績を変えなかった。"
+   ],
+   "result": "予選 13通り中 4通り通過 → 本選 3案中 0案合格"
   }
  ],
- "trials_total": 711,
+ "trials_total": 730,
  "t_required": 3.0,
  "fwd_milestones": {
   "pullback": 30
