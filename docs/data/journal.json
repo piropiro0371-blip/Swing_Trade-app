@@ -558,7 +558,19 @@
   "tax_loss_rebound|{\"bottom\": 0.05, \"hold\": 10, \"when\": \"dec20\"}|",
   "tax_loss_rebound|{\"bottom\": 0.1, \"hold\": 10, \"when\": \"yearend\"}|",
   "tug_of_war|{\"hold\": 20, \"look\": 20, \"mode\": \"a\", \"top\": 0.1}|",
-  "tug_of_war|{\"hold\": 20, \"look\": 20, \"mode\": \"b\", \"top\": 0.1}|"
+  "tug_of_war|{\"hold\": 20, \"look\": 20, \"mode\": \"b\", \"top\": 0.1}|",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|ret20[-0.053,0.0066)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|ret20[0.0066,None)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|ret20[None,0.0066)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|mkt_ret20[-0.0053,0.026)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|mkt_ret20[0.026,None)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|mkt_ret20[None,0.026)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|dev25[-0.053,-0.019)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|dev25[-0.019,None)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|dev25[None,-0.019)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|macd_hist[-0.009,-0.004)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|macd_hist[-0.004,None)",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|macd_hist[None,-0.004)"
  ],
  "extra_trials": 152,
  "entries": [
@@ -985,9 +997,24 @@
     "2026-12-23のフォワードの負け15件の事後検証: TOB進行中で株価が張り付いた銘柄が2件（H031として登録）、売り出し・監査意見など事前に公表済みの悪材料が2件、材料急騰直後の買いが最大5件。"
    ],
    "result": "予選 5通り中 0通り通過"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "学習",
+   "title": "原因分析と絞り込み条件の探索（新たに12件の仮説を試行）",
+   "body": "各戦略のトレードを15種類の特徴で分解し、絞り込み条件を機械的に作って学習期間で予選、上位0件だけを検証期間で本選にかけた。",
+   "lessons": [
+    "押し目買い: 勝率60%・勝ち1回の平均+2.8%・負け1回の平均-4.0%。この勝ち負けの幅だと損益がゼロになる勝率は59%で、実際の勝率はそれを上回っている。",
+    "押し目買い: 1取引の平均損益+0.09%のうち、市場全体の上げ下げによる分が+0.19%、銘柄選びによる分（市場平均との差）が-0.10%。",
+    "高値ブレイク: 勝率34%・勝ち1回の平均+9.6%・負け1回の平均-5.2%。この勝ち負けの幅だと損益がゼロになる勝率は35%で、実際の勝率がそれを下回っているため、コスト込みで負けている。",
+    "高値ブレイク: 1取引の平均損益-0.20%のうち、市場全体の上げ下げによる分が+0.17%、銘柄選びによる分（市場平均との差）が-0.37%。",
+    "窓開け上昇の追随: 勝率34%・勝ち1回の平均+12.7%・負け1回の平均-7.0%。この勝ち負けの幅だと損益がゼロになる勝率は35%で、実際の勝率がそれを下回っているため、コスト込みで負けている。",
+    "窓開け上昇の追随: 1取引の平均損益-0.30%のうち、市場全体の上げ下げによる分が+0.16%、銘柄選びによる分（市場平均との差）が-0.46%。"
+   ],
+   "result": "本選 0件中 0件合格"
   }
  ],
- "trials_total": 711,
+ "trials_total": 723,
  "t_required": 3.0,
  "fwd_milestones": {
   "pullback": 30
