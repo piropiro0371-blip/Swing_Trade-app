@@ -133,8 +133,12 @@ class ExitSpec:
 
 
 def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
-             cost: float = 0.001, include_open: bool = False) -> pd.DataFrame:
-    """entries が True の日の翌営業日に買い、ExitSpec に従って売る。"""
+             cost: float = 0.001, include_open: bool = False,
+             limit_px: pd.DataFrame | None = None) -> pd.DataFrame:
+    """entries が True の日の翌営業日に買い、ExitSpec に従って売る。
+    limit_px: 買いの指値をシグナルの日に決める表（日付×銘柄）。翌営業日だけ有効で、始値が指値以下なら始値、
+              日中に届けば指値で約定し、届かなければ買わない。None（既定）なら従来どおり寄り付きの成行。
+              出した注文の数は、返す表の attrs["orders"] に入る（約定率の計算用）。"""
     O, H, L, C = (x.to_numpy(dtype="float64") for x in (p.o, p.h, p.l, p.c))
     A = p.atr(14).to_numpy(dtype="float64")
     E = entries.to_numpy(dtype=bool)
@@ -143,6 +147,8 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
     SB = p.sma(ex.exit_below_sma).to_numpy(dtype="float64") if ex.exit_below_sma else None
     TP = ex.target_px.to_numpy(dtype="float64") if ex.target_px is not None else None
     SP = ex.stop_px.to_numpy(dtype="float64") if ex.stop_px is not None else None
+    LP = limit_px.to_numpy(dtype="float64") if limit_px is not None else None
+    orders = 0
     n = len(p.dates)
     rows = []
     cols = np.flatnonzero(E.any(axis=0))
@@ -159,6 +165,16 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
             atr = a[i]
             if not (entry > 0) or not (atr > 0):
                 continue
+            intraday = False   # 指値に日中で届いて買えた日か
+            if LP is not None:
+                lim = LP[i, j]
+                if not (lim > 0):
+                    continue
+                orders += 1
+                if entry > lim:
+                    if not (l[e] <= lim):
+                        continue   # 届かなかった（注文はその日で失効）
+                    entry, intraday = lim, True
             if SP is not None and np.isfinite(SP[i, j]):
                 stop = SP[i, j]
             elif ex.stop_low:
@@ -199,7 +215,7 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
                         exit_px, reason, x = stop, "損切り", k
                         break
                 hit = ex.stop_on_close and ck <= stop
-                if target is not None and hk >= target:
+                if target is not None and hk >= target and not (intraday and k == e):   # 買う前の高値で利確したことにしない
                     exit_px, reason, x = max(ok_, target), "利確", k
                     break
                 if ck > hi_close:
@@ -229,8 +245,11 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
             rows.append((j, i, e, x, entry, exit_px, held, S[i, j], reason, stop, pending or "",
                          (entry - stop0) / entry))
     if not rows:
-        return pd.DataFrame(columns=["code", "signal_date", "entry_date", "exit_date", "entry", "exit",
-                                     "hold", "score", "reason", "ret", "mkt", "excess"])
+        t = pd.DataFrame(columns=["code", "signal_date", "entry_date", "exit_date", "entry", "exit",
+                                  "hold", "score", "reason", "ret", "mkt", "excess"])
+        if LP is not None:
+            t.attrs["orders"] = orders
+        return t
     t = pd.DataFrame(rows, columns=["j", "i", "e", "x", "entry", "exit", "hold", "score", "reason",
                                     "stop_now", "pending", "risk"])   # risk: 買値から損切りまでの幅（割合）
     t["code"] = p.codes[t["j"]].to_numpy()
@@ -242,7 +261,10 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
     bc = p.c[BENCH].ffill().to_numpy(dtype="float64")
     t["mkt"] = bc[t["x"]] / bo[t["e"]] - 1   # 同じ期間に市場全体(TOPIX)を持っていた場合の損益
     t["excess"] = t["ret"] - t["mkt"]
-    return t.drop(columns=["j"]).sort_values(["entry_date", "score"], ascending=[True, False]).reset_index(drop=True)
+    t = t.drop(columns=["j"]).sort_values(["entry_date", "score"], ascending=[True, False]).reset_index(drop=True)
+    if LP is not None:
+        t.attrs["orders"] = orders
+    return t
 
 
 # ---------------------------------------------------------------- 集計
