@@ -1429,13 +1429,101 @@
     "hi52": "-11.5%"
    },
    "note": ""
+  },
+  {
+   "key": "pullback|7522|2026-12-24",
+   "strategy": "pullback",
+   "label": "押し目買い",
+   "code": "7522",
+   "analyzed": "2026-12-25",
+   "signal_date": "2026-12-24",
+   "exit_date": "2026-12-25",
+   "ret": -0.0048,
+   "mkt": -0.0051,
+   "excess": 0.0002,
+   "reason": "損切り",
+   "hold": 1,
+   "mfe": 0.0008,
+   "mae": -0.0078,
+   "causes": [
+    "timing"
+   ],
+   "cause_text": [
+    "買った直後から一度も買値を上回らなかった"
+   ],
+   "weak_spots": [],
+   "features": {
+    "atr_pct": "0.1%",
+    "turnover": "3.8億円",
+    "price": "1,280円",
+    "ret5": "-0.2%",
+    "ret20": "-0.1%",
+    "ret126": "+37.9%",
+    "dist200": "+30.8%",
+    "vol_ratio": "0.8倍",
+    "mkt_ret20": "+4.6%",
+    "mkt_dist200": "+1.0%",
+    "rsi14": "85",
+    "dev25": "-0.1%",
+    "macd_hist": "-1.10%",
+    "bb_pos": "-1.13",
+    "hi52": "-0.3%"
+   },
+   "note": ""
+  },
+  {
+   "key": "breakout|8093|2026-12-17",
+   "strategy": "breakout",
+   "label": "高値ブレイク",
+   "code": "8093",
+   "analyzed": "2026-12-25",
+   "signal_date": "2026-12-17",
+   "exit_date": "2026-12-25",
+   "ret": -0.0315,
+   "mkt": 0.0181,
+   "excess": -0.0496,
+   "reason": "損切り",
+   "hold": 6,
+   "mfe": 0.0005,
+   "mae": -0.033,
+   "causes": [
+    "stock",
+    "timing"
+   ],
+   "cause_text": [
+    "銘柄固有の下げ（市場平均より大きく負けた）",
+    "買った直後から一度も買値を上回らなかった"
+   ],
+   "weak_spots": [
+    "52週高値からの距離が「低い（-8.2% 未満）」（バックテストでは市場平均との差 -0.67%、最も良い区分は +0.42%）",
+    "市場全体の直近20日騰落が「低い（+0.9% 未満）」（バックテストでは市場平均との差 -0.63%、最も良い区分は +0.27%）",
+    "RSI（14日。70超で買われすぎ、30未満で売られすぎとされる）が「中間（70〜75）」（バックテストでは市場平均との差 -0.65%、最も良い区分は +0.19%）"
+   ],
+   "features": {
+    "atr_pct": "1.5%",
+    "turnover": "0.6億円",
+    "price": "1,875円",
+    "ret5": "+3.9%",
+    "ret20": "+5.6%",
+    "ret126": "+11.0%",
+    "dist200": "+5.1%",
+    "vol_ratio": "2.8倍",
+    "mkt_ret20": "-0.3%",
+    "mkt_dist200": "-1.9%",
+    "rsi14": "71",
+    "dev25": "+5.4%",
+    "macd_hist": "+0.40%",
+    "bb_pos": "+1.47",
+    "hi52": "-12.3%"
+   },
+   "note": ""
   }
  ],
  "strategies": {
   "pullback": {
    "label": "押し目買い",
-   "losses": 11,
-   "closed": 30,
+   "losses": 12,
+   "closed": 36,
    "causes": [
     {
      "id": "stock",
@@ -1445,7 +1533,7 @@
     {
      "id": "timing",
      "text": "買った直後から一度も買値を上回らなかった",
-     "n": 2
+     "n": 3
     },
     {
      "id": "gap",
@@ -1477,8 +1565,8 @@
      "text": "直近5日の騰落が低いとき",
      "n": 11,
      "loss_rate": 0.45454545454545453,
-     "rest_loss_rate": 0.10526315789473684,
-     "z": 2.18,
+     "rest_loss_rate": 0.12,
+     "z": 2.22,
      "clear": false
     },
     {
@@ -1491,42 +1579,10 @@
       "hi": null
      },
      "text": "MACDヒストグラム（株価比。プラスで上向き）が低いとき",
-     "n": 11,
-     "loss_rate": 0.45454545454545453,
-     "rest_loss_rate": 0.10526315789473684,
-     "z": 2.18,
-     "clear": false
-    },
-    {
-     "feature": "atr_pct",
-     "side": "高い",
-     "kind": "not-high",
-     "filter": {
-      "feature": "atr_pct",
-      "lo": null,
-      "hi": 0.036
-     },
-     "text": "値動きの大きさ（1日の値幅÷株価）が高いとき",
-     "n": 9,
-     "loss_rate": 0.4444444444444444,
-     "rest_loss_rate": 0.14285714285714285,
-     "z": 1.79,
-     "clear": false
-    },
-    {
-     "feature": "ret20",
-     "side": "低い",
-     "kind": "not-low",
-     "filter": {
-      "feature": "ret20",
-      "lo": -0.037,
-      "hi": null
-     },
-     "text": "直近20日の騰落が低いとき",
-     "n": 13,
-     "loss_rate": 0.38461538461538464,
-     "rest_loss_rate": 0.11764705882352941,
-     "z": 1.71,
+     "n": 15,
+     "loss_rate": 0.4,
+     "rest_loss_rate": 0.09523809523809523,
+     "z": 2.17,
      "clear": false
     },
     {
@@ -1539,26 +1595,42 @@
       "hi": null
      },
      "text": "ボリンジャーバンド内の位置（+1が上限、-1が下限）が低いとき",
-     "n": 13,
-     "loss_rate": 0.38461538461538464,
-     "rest_loss_rate": 0.11764705882352941,
-     "z": 1.71,
+     "n": 17,
+     "loss_rate": 0.35294117647058826,
+     "rest_loss_rate": 0.10526315789473684,
+     "z": 1.78,
      "clear": false
     },
     {
-     "feature": "turnover",
+     "feature": "ret20",
+     "side": "低い",
+     "kind": "not-low",
+     "filter": {
+      "feature": "ret20",
+      "lo": -0.037,
+      "hi": null
+     },
+     "text": "直近20日の騰落が低いとき",
+     "n": 13,
+     "loss_rate": 0.38461538461538464,
+     "rest_loss_rate": 0.13043478260869565,
+     "z": 1.76,
+     "clear": false
+    },
+    {
+     "feature": "atr_pct",
      "side": "高い",
      "kind": "not-high",
      "filter": {
-      "feature": "turnover",
+      "feature": "atr_pct",
       "lo": null,
-      "hi": 470000000.0
+      "hi": 0.036
      },
-     "text": "売買代金（20日中央値）が高いとき",
+     "text": "値動きの大きさ（1日の値幅÷株価）が高いとき",
      "n": 10,
      "loss_rate": 0.4,
-     "rest_loss_rate": 0.15,
-     "z": 1.53,
+     "rest_loss_rate": 0.15384615384615385,
+     "z": 1.59,
      "clear": false
     },
     {
@@ -1571,10 +1643,10 @@
       "hi": null
      },
      "text": "25日移動平均からの乖離が低いとき",
-     "n": 11,
-     "loss_rate": 0.36363636363636365,
-     "rest_loss_rate": 0.15789473684210525,
-     "z": 1.28,
+     "n": 12,
+     "loss_rate": 0.3333333333333333,
+     "rest_loss_rate": 0.16666666666666666,
+     "z": 1.13,
      "clear": false
     },
     {
@@ -1587,10 +1659,26 @@
       "hi": 0.3
      },
      "text": "直近半年の騰落が高いとき",
-     "n": 9,
-     "loss_rate": 0.3333333333333333,
-     "rest_loss_rate": 0.19047619047619047,
-     "z": 0.85,
+     "n": 13,
+     "loss_rate": 0.3076923076923077,
+     "rest_loss_rate": 0.17391304347826086,
+     "z": 0.93,
+     "clear": false
+    },
+    {
+     "feature": "price",
+     "side": "高い",
+     "kind": "not-high",
+     "filter": {
+      "feature": "price",
+      "lo": null,
+      "hi": 1200.0
+     },
+     "text": "株価が高いとき",
+     "n": 18,
+     "loss_rate": 0.2777777777777778,
+     "rest_loss_rate": 0.16666666666666666,
+     "z": 0.8,
      "clear": false
     }
    ],
@@ -1598,18 +1686,23 @@
   },
   "breakout": {
    "label": "高値ブレイク",
-   "losses": 16,
-   "closed": 19,
+   "losses": 17,
+   "closed": 20,
    "causes": [
     {
      "id": "stock",
      "text": "銘柄固有の下げ（市場平均より大きく負けた）",
-     "n": 9
+     "n": 10
     },
     {
      "id": "market",
      "text": "市場全体の下げに巻き込まれた",
      "n": 6
+    },
+    {
+     "id": "timing",
+     "text": "買った直後から一度も買値を上回らなかった",
+     "n": 3
     },
     {
      "id": "exit",
@@ -1620,14 +1713,9 @@
      "id": "gap",
      "text": "窓開けで逆指値を飛び越えた",
      "n": 2
-    },
-    {
-     "id": "timing",
-     "text": "買った直後から一度も買値を上回らなかった",
-     "n": 2
     }
    ],
-   "known_weak": 16,
+   "known_weak": 17,
    "patterns": [
     {
      "feature": "ret20",
@@ -1639,10 +1727,10 @@
       "hi": null
      },
      "text": "直近20日の騰落が低いとき",
-     "n": 9,
-     "loss_rate": 0.8888888888888888,
+     "n": 10,
+     "loss_rate": 0.9,
      "rest_loss_rate": 0.8,
-     "z": 0.53,
+     "z": 0.63,
      "clear": false
     },
     {
@@ -1655,10 +1743,10 @@
       "hi": null
      },
      "text": "200日移動平均からの距離が低いとき",
-     "n": 9,
-     "loss_rate": 0.8888888888888888,
+     "n": 10,
+     "loss_rate": 0.9,
      "rest_loss_rate": 0.8,
-     "z": 0.53,
+     "z": 0.63,
      "clear": false
     },
     {
@@ -1671,10 +1759,26 @@
       "hi": null
      },
      "text": "出来高倍率（当日÷20日平均）が低いとき",
+     "n": 9,
+     "loss_rate": 0.8888888888888888,
+     "rest_loss_rate": 0.8181818181818182,
+     "z": 0.44,
+     "clear": false
+    },
+    {
+     "feature": "dev25",
+     "side": "低い",
+     "kind": "not-low",
+     "filter": {
+      "feature": "dev25",
+      "lo": 0.096,
+      "hi": null
+     },
+     "text": "25日移動平均からの乖離が低いとき",
      "n": 8,
      "loss_rate": 0.875,
-     "rest_loss_rate": 0.8181818181818182,
-     "z": 0.34,
+     "rest_loss_rate": 0.8333333333333334,
+     "z": 0.26,
      "clear": false
     },
     {
@@ -1687,8 +1791,8 @@
       "hi": null
      },
      "text": "市場全体の直近20日騰落が低いとき",
-     "n": 19,
-     "loss_rate": 0.8421052631578947,
+     "n": 20,
+     "loss_rate": 0.85,
      "rest_loss_rate": 0.0,
      "z": 0.0,
      "clear": false
@@ -1703,10 +1807,26 @@
       "hi": null
      },
      "text": "市場全体の200日移動平均からの距離が低いとき",
-     "n": 19,
-     "loss_rate": 0.8421052631578947,
+     "n": 20,
+     "loss_rate": 0.85,
      "rest_loss_rate": 0.0,
      "z": 0.0,
+     "clear": false
+    },
+    {
+     "feature": "price",
+     "side": "高い",
+     "kind": "not-high",
+     "filter": {
+      "feature": "price",
+      "lo": null,
+      "hi": 1200.0
+     },
+     "text": "株価が高いとき",
+     "n": 12,
+     "loss_rate": 0.8333333333333334,
+     "rest_loss_rate": 0.875,
+     "z": -0.26,
      "clear": false
     },
     {
@@ -1721,24 +1841,8 @@
      "text": "RSI（14日。70超で買われすぎ、30未満で売られすぎとされる）が低いとき",
      "n": 12,
      "loss_rate": 0.8333333333333334,
-     "rest_loss_rate": 0.8571428571428571,
-     "z": -0.14,
-     "clear": false
-    },
-    {
-     "feature": "price",
-     "side": "高い",
-     "kind": "not-high",
-     "filter": {
-      "feature": "price",
-      "lo": null,
-      "hi": 1200.0
-     },
-     "text": "株価が高いとき",
-     "n": 11,
-     "loss_rate": 0.8181818181818182,
      "rest_loss_rate": 0.875,
-     "z": -0.34,
+     "z": -0.26,
      "clear": false
     }
    ],
