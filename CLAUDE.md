@@ -124,6 +124,13 @@
 - J-Quantsの研究で株価と1株あたりの数字を組み合わせるときは、**株式分割の補正を必ず通す**（`src/splits.py`。2026-11-14の調査はこれを怠って水増しされ、11-16に訂正した）。
 - このPCで作業する前に `git pull --rebase` する。GitHub上の自動実行が `docs/data/` を毎日書き換えるため。
 
+## AIモデルの使い分け（2026-12-27 ユーザーの指示）
+
+- **仮説を立てる・分析する・検証を点検するなど、考える作業は最新の Opus を使う**（2026-12-27時点は Opus 5.6）。
+- **Fable など、追加のクレジットが必要なモデルは使わない。**
+- 担当（`.claude/agents/`）は `model: opus` と書く（別名。常に最新の Opus を指すので、新しい Opus が出たら自動で上がる）。`stock-analyst`・`strategy-researcher`・`forward-analyst`・`technique-scout`・`validation-auditor` が Opus。`system-operator`（更新・保守の作業）は呼び出し元のモデルのまま。
+- claude.ai のルーティンはモデル名を固定で持つ（別名が使えない）。学習サイクル（AI）は `claude-opus-5-6`。毎日のAI分析は、取りまとめ役は Sonnet（集めて確かめるだけの作業）で、分析そのものは `stock-analyst`（opus）に任せる。**新しい Opus が出たのに気付いたら、ルーティンのモデル名を上げる**（作業の始めに RemoteTrigger の list で確かめる）。
+
 ## クラウドでの開発（claude.ai/code）
 
 PCを起動しなくても、スマホやブラウザから開発・調査を頼めるようにしてある。
@@ -134,7 +141,7 @@ PCを起動しなくても、スマホやブラウザから開発・調査を頼
   - 全上場銘柄の10年分（約5分）: `python -m src.data --period 10y --tag bt`
 - J-Quantsの決算データは、クラウドの環境設定の「ネットワークシークレット」が `api.jquants.com` への通信にキーを付ける（キーは作業環境に置かない）。初回の取得は約1時間半かかる（`python -m src.jquants` をバックグラウンドで。中断しても続きから再開できる）。割安株の研究など決算データが要る作業は時間がかかることを先に伝える。
 - 作業は自分のブランチで行い、終わったらプルリクエスト（変更の取り込み依頼）を作ってユーザーの確認を受ける。mainへ直接pushしない。
-- **例外: AIの学習サイクルのルーティン**（claude.ai の「Swing_Trade-app 学習サイクル（AI）」、https://claude.ai/code/routines/trig_01WC9r5JijTFPTBfKcV1ppAo 。アプリの手動実行タブから開いて「今すぐ実行」で動かす。定期実行はしない。モデルは Opus）は、学習ノート・研究リスト・postmortem の note・CLAUDE.md・新しいコードとスクリプトだけを main へ直接 push してよい（2026-12-04 ユーザーの許可）。売買ルール・採用設定・台帳は変えない。中身を変えるときは、ルーティンの指示文も合わせて直す。
+- **例外: AIの学習サイクルのルーティン**（claude.ai の「Swing_Trade-app 学習サイクル（AI）」、https://claude.ai/code/routines/trig_01WC9r5JijTFPTBfKcV1ppAo 。アプリの手動実行タブから開いて「今すぐ実行」で動かす。定期実行はしない。モデルは最新の Opus）は、学習ノート・研究リスト・postmortem の note・CLAUDE.md・新しいコードとスクリプトだけを main へ直接 push してよい（2026-12-04 ユーザーの許可）。売買ルール・採用設定・台帳は変えない。中身を変えるときは、ルーティンの指示文も合わせて直す。
 - 非公開データ（割安株の台帳など）はクラウドの作業環境では読まない。合言葉（`SWING_PASSPHRASE`）は環境変数に平文で置くことになるため入れない。合言葉が無ければ `src.daily` は非公開の戦略を飛ばして動くので、開発に支障はない。非公開データはPCの控えだけにある。
 - PCにしか無いファイル（`.env`・`data/`・`config/fundamentals.csv`）は、鍵を除きすべて取り直せる。
 - **`docs/data/` の扱い**: GitHub上の自動実行が毎日 `today.json`・`ledger.json`・`journal.json` などを書き換える。開発中に `src.daily` などを試すと手元でも書き換わるが、試しに作られた判定データはコミットしない。学習ノート・研究リスト（`journal.json`・`hypotheses.json`）への意図した追記だけをコミットし、取り込み時に衝突したら両方の記録を残す形で解消する。
