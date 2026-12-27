@@ -82,8 +82,23 @@ jobs:
             data/cache/earnings.parquet
           key: yfund-${{ github.run_id }}
 
+      # --- 足立武志流（フォワード専用）の業績・財務の指標（Yahoo Finance）。候補になった銘柄だけを判定のときに取る
+      - name: 保存済みの業績・財務の指標を取り出す
+        uses: actions/cache/restore@v4
+        with:
+          path: data/cache/yquality.parquet
+          key: yquality-${{ github.run_id }}
+          restore-keys: yquality-
+
       - name: 判定とフォワードテストの更新（フォワードの負けの分析と仮説の登録を含む）
         run: python -m src.daily
+
+      - name: 業績・財務の指標を次回のために保存
+        if: ${{ always() && hashFiles('data/cache/yquality.parquet') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: data/cache/yquality.parquet
+          key: yquality-${{ github.run_id }}
 
       # --- 学習サイクル（毎回）: 10年分で検証し直し → 負けの原因を分析 → 改善案と、今日までに
       #     フォワードの負けから登録された仮説を学習期間で予選 → 上位だけ本選 → 学習ノートと研究リストに記録

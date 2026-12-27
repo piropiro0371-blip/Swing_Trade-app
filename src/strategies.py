@@ -274,6 +274,25 @@ def value_yf(p: Panel, base: pd.DataFrame, pbr_max=0.6, stop_atr=4.0, max_hold=6
     return sig, score, ex
 
 
+def adachi(p: Panel, base: pd.DataFrame, max_hold=250, **_):
+    """足立武志流（フォワード専用。2026-12-27 ユーザーの指示）:
+    値動き: 前日の終値が25日線以下で、今日の終値が25日線を上回り、長い目のトレンドも上向き
+            （終値が100日線より上・100日線が20日前より上）。学習期間の予選で3通り中いちばん良かった形（H032。予選は落選）。
+    業績・財務: src/yquality.py の条件をすべて満たす（過去分のデータが無いので、フォワードテストでだけ確かめる）。
+    売り: 逆指値を「シグナルの日の25日線の1%下」に置き（動画のやり方）、その後は終値が25日線を割ったら翌朝売る。
+    結果で正しいのは「最新の日」だけ（業績・財務は最新の値のため）。過去の売買は台帳の記録から再現する。"""
+    from . import yquality
+    c, s25, s100 = p.c, p.sma(25), p.sma(100)
+    tech = base & (c.shift(1) <= s25.shift(1)) & (c > s25) & (c > s100) & (s100 > s100.shift(20))
+    sig = pd.DataFrame(False, index=p.dates, columns=p.codes)
+    last = tech.iloc[-1]
+    codes = list(last.index[last.to_numpy(dtype=bool)])
+    if codes:
+        ok = yquality.passes(yquality.ensure(codes)).reindex(p.codes).fillna(False)
+        sig.iloc[-1] = (last & ok).to_numpy(dtype=bool)
+    return sig, p.ret(126), ExitSpec(stop_px=s25 * 0.99, exit_below_sma=25, max_hold=max_hold)
+
+
 def _sector_strong(p: Panel, look: int, top: float) -> pd.DataFrame:
     """銘柄が属する業種（33業種）の直近 look 日の平均騰落率が、全業種の上位 top に入っていれば True。"""
     k = f"sector_strong_{look}_{top}"
@@ -343,12 +362,12 @@ CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_revers
               "sector_pullback": sector_pullback, "quiet_volume": quiet_volume, "ma5_turn": ma5_turn,
               "adachi_ma25": adachi_ma25}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
-FORWARD_ONLY = {"value": value, "value_yf": value_yf}
+FORWARD_ONLY = {"value": value, "value_yf": value_yf, "adachi": adachi}
 # 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
 PRIVATE = {"value"}
 
 LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_drift": "窓開け上昇の追随",
-          "value": "割安株（低PBR）", "value_yf": "割安株（低PBR）", "trend_vcp": "トレンド＋収縮ブレイク（ミネルヴィニ流）",
+          "value": "割安株（低PBR）", "value_yf": "割安株（低PBR）", "adachi": "25日線の上抜け＋業績・財務（足立武志流）", "trend_vcp": "トレンド＋収縮ブレイク（ミネルヴィニ流）",
           "qulla": "急騰株のもみ合い放れ（クラマギー流）", "bnf_reversal": "25日線乖離の逆張り・半値戻しで利確（BNF流）",
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
           "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株",

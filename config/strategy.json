@@ -58,6 +58,16 @@
       },
       "max_signals": 5,
       "passed_backtest": false
+    },
+    {
+      "id": "adachi",
+      "name": "adachi",
+      "label": "25日線の上抜け＋業績・財務（足立武志流）",
+      "params": {
+        "max_hold": 250
+      },
+      "max_signals": 5,
+      "passed_backtest": false
     }
   ]
 }

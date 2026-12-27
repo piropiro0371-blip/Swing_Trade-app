@@ -19,7 +19,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import analysis, data, diagnose, earnings, features, fundamentals, journal, postmortem, private, yfund
+from . import analysis, data, diagnose, earnings, features, fundamentals, journal, postmortem, private, yfund, yquality
 from .engine import BENCH, Panel, simulate, stats
 from .research import load_config, save_config, sid_of
 from .strategies import FORWARD_ONLY, LABELS, PRIVATE, build_signal
@@ -214,7 +214,7 @@ def run() -> None:
                 d = pd.Timestamp(s["date"])
                 if s["strategy"] == sid and s["code"] in sig.columns and d in sig.index:
                     sig.at[d, s["code"]] = True
-            source = {"value": fundamentals, "value_yf": yfund}[name]
+            source = {"value": fundamentals, "value_yf": yfund, "adachi": yquality}[name]
             if source.load().empty:
                 # 決算データが無い（GitHub上の自動実行）: 新しい候補は出さず、前回このPCで出した候補を表示し続ける
                 cands = []
