@@ -314,11 +314,34 @@ def quiet_volume(p: Panel, base: pd.DataFrame, vol_rank=1, window=50, hold=20, m
     return sig, score, ExitSpec(stop_pct=0.9, max_hold=hold)
 
 
+def adachi_ma25(p: Panel, base: pd.DataFrame, mode="cross", long_trend=True, near=0.02, max_hold=250, **_):
+    """足立武志（YouTube「足立武志の負けない株式投資」2026-11〜12の動画）の25日移動平均線ルールを日足に直したもの:
+    mode="cross": 前日の終値が25日線以下で、今日の終値が25日線を上回った日に買いシグナル（下げ止まって上昇に転じた形）。
+    mode="pullback": 上昇中（25日線が上向き・直近20日に終値が25日線の+5%以上まで上がった）銘柄が、25日線の上 near 以内まで
+                     下がってきた最初の日に買いシグナル（25日線への押し目）。
+    long_trend=True: 長い目のトレンドも上向き（終値が100日線より上で100日線が20日前より上。月足・週足の上向きの代わり）。
+    売り: 終値が25日線を割ったら翌朝の寄り付きで売る（損切りも利益確定も同じ。動画では線の1%下の逆指値）。
+          損切りの幅は別に置かない。max_hold は実質無制限の長さ。
+    銘柄選びの業績・財務の条件は、過去分の財務データが無いため入れていない。（2026-12-27 調査）"""
+    c, s25, s100 = p.c, p.sma(25), p.sma(100)
+    if mode == "cross":
+        sig = (c.shift(1) <= s25.shift(1)) & (c > s25)
+    else:
+        up = s25 > s25.shift(5)
+        ran = (c / s25).rolling(20, min_periods=20).max() >= 1.05
+        zone = (c > s25) & (c <= s25 * (1 + near))
+        sig = up & ran & zone & ~zone.shift(1, fill_value=False)
+    if long_trend:
+        sig &= (c > s100) & (s100 > s100.shift(20))
+    return base & sig, p.ret(126), ExitSpec(stop_pct=0.9, exit_below_sma=25, max_hold=max_hold, stop_on_close=True)
+
+
 STRATEGIES = {"pullback": pullback, "breakout": breakout, "gap_drift": gap_drift}
 # 調査中の戦略（学習期間の予選を通るまで、毎日の検証・判定には入れない）
 CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_reversal,
               "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol,
-              "sector_pullback": sector_pullback, "quiet_volume": quiet_volume, "ma5_turn": ma5_turn}
+              "sector_pullback": sector_pullback, "quiet_volume": quiet_volume, "ma5_turn": ma5_turn,
+              "adachi_ma25": adachi_ma25}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
 FORWARD_ONLY = {"value": value, "value_yf": value_yf}
 # 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
@@ -329,7 +352,8 @@ LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_
           "qulla": "急騰株のもみ合い放れ（クラマギー流）", "bnf_reversal": "25日線乖離の逆張り・半値戻しで利確（BNF流）",
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
           "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株",
-          "sector_pullback": "強い業種の中の押し目", "quiet_volume": "出来高急増・値動き静か", "ma5_turn": "5日線の上抜けで買う押し目（株タン流）"}
+          "sector_pullback": "強い業種の中の押し目", "quiet_volume": "出来高急増・値動き静か", "ma5_turn": "5日線の上抜けで買う押し目（株タン流）",
+          "adachi_ma25": "25日線の上抜け・押し目で買い、割ったら売る（足立武志流）"}
 
 # 検証で試すパラメータの組み合わせ（多すぎると「たまたま良い組」を拾うので絞っている）
 GRID = {

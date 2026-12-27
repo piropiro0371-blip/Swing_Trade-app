@@ -571,7 +571,10 @@
   "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|macd_hist[-0.009,-0.004)",
   "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|macd_hist[-0.004,None)",
   "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 5, \"stop_atr\": 3.0}|macd_hist[None,-0.004)",
-  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|mkt_ret20[-0.0035,0.029)"
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|mkt_ret20[-0.0035,0.029)",
+  "adachi_ma25|{\"long_trend\": false, \"mode\": \"cross\"}|",
+  "adachi_ma25|{\"long_trend\": true, \"mode\": \"cross\"}|",
+  "adachi_ma25|{\"long_trend\": true, \"mode\": \"pullback\"}|"
  ],
  "extra_trials": 152,
  "entries": [
@@ -1030,7 +1033,7 @@
    "result": "本選 0件中 0件合格"
   }
  ],
- "trials_total": 724,
+ "trials_total": 727,
  "t_required": 3.0,
  "fwd_milestones": {
   "pullback": 30
