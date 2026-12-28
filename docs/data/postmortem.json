@@ -1523,7 +1523,7 @@
   "pullback": {
    "label": "押し目買い",
    "losses": 12,
-   "closed": 36,
+   "closed": 32,
    "causes": [
     {
      "id": "stock",
@@ -1554,6 +1554,22 @@
    "known_weak": 7,
    "patterns": [
     {
+     "feature": "macd_hist",
+     "side": "低い",
+     "kind": "not-low",
+     "filter": {
+      "feature": "macd_hist",
+      "lo": -0.0063,
+      "hi": null
+     },
+     "text": "MACDヒストグラム（株価比。プラスで上向き）が低いとき",
+     "n": 13,
+     "loss_rate": 0.46153846153846156,
+     "rest_loss_rate": 0.05263157894736842,
+     "z": 2.75,
+     "clear": false
+    },
+    {
      "feature": "ret5",
      "side": "低い",
      "kind": "not-low",
@@ -1565,24 +1581,8 @@
      "text": "直近5日の騰落が低いとき",
      "n": 11,
      "loss_rate": 0.45454545454545453,
-     "rest_loss_rate": 0.12,
-     "z": 2.22,
-     "clear": false
-    },
-    {
-     "feature": "macd_hist",
-     "side": "低い",
-     "kind": "not-low",
-     "filter": {
-      "feature": "macd_hist",
-      "lo": -0.0063,
-      "hi": null
-     },
-     "text": "MACDヒストグラム（株価比。プラスで上向き）が低いとき",
-     "n": 15,
-     "loss_rate": 0.4,
      "rest_loss_rate": 0.09523809523809523,
-     "z": 2.17,
+     "z": 2.34,
      "clear": false
     },
     {
@@ -1595,26 +1595,10 @@
       "hi": null
      },
      "text": "ボリンジャーバンド内の位置（+1が上限、-1が下限）が低いとき",
-     "n": 17,
-     "loss_rate": 0.35294117647058826,
-     "rest_loss_rate": 0.10526315789473684,
-     "z": 1.78,
-     "clear": false
-    },
-    {
-     "feature": "ret20",
-     "side": "低い",
-     "kind": "not-low",
-     "filter": {
-      "feature": "ret20",
-      "lo": -0.037,
-      "hi": null
-     },
-     "text": "直近20日の騰落が低いとき",
-     "n": 13,
-     "loss_rate": 0.38461538461538464,
-     "rest_loss_rate": 0.13043478260869565,
-     "z": 1.76,
+     "n": 15,
+     "loss_rate": 0.4,
+     "rest_loss_rate": 0.058823529411764705,
+     "z": 2.33,
      "clear": false
     },
     {
@@ -1629,8 +1613,56 @@
      "text": "値動きの大きさ（1日の値幅÷株価）が高いとき",
      "n": 10,
      "loss_rate": 0.4,
-     "rest_loss_rate": 0.15384615384615385,
-     "z": 1.59,
+     "rest_loss_rate": 0.13636363636363635,
+     "z": 1.67,
+     "clear": false
+    },
+    {
+     "feature": "ret126",
+     "side": "高い",
+     "kind": "not-high",
+     "filter": {
+      "feature": "ret126",
+      "lo": null,
+      "hi": 0.3
+     },
+     "text": "直近半年の騰落が高いとき",
+     "n": 11,
+     "loss_rate": 0.36363636363636365,
+     "rest_loss_rate": 0.14285714285714285,
+     "z": 1.43,
+     "clear": false
+    },
+    {
+     "feature": "price",
+     "side": "高い",
+     "kind": "not-high",
+     "filter": {
+      "feature": "price",
+      "lo": null,
+      "hi": 1200.0
+     },
+     "text": "株価が高いとき",
+     "n": 16,
+     "loss_rate": 0.3125,
+     "rest_loss_rate": 0.125,
+     "z": 1.28,
+     "clear": false
+    },
+    {
+     "feature": "ret20",
+     "side": "低い",
+     "kind": "not-low",
+     "filter": {
+      "feature": "ret20",
+      "lo": -0.037,
+      "hi": null
+     },
+     "text": "直近20日の騰落が低いとき",
+     "n": 12,
+     "loss_rate": 0.3333333333333333,
+     "rest_loss_rate": 0.15,
+     "z": 1.21,
      "clear": false
     },
     {
@@ -1645,40 +1677,8 @@
      "text": "25日移動平均からの乖離が低いとき",
      "n": 12,
      "loss_rate": 0.3333333333333333,
-     "rest_loss_rate": 0.16666666666666666,
-     "z": 1.13,
-     "clear": false
-    },
-    {
-     "feature": "ret126",
-     "side": "高い",
-     "kind": "not-high",
-     "filter": {
-      "feature": "ret126",
-      "lo": null,
-      "hi": 0.3
-     },
-     "text": "直近半年の騰落が高いとき",
-     "n": 13,
-     "loss_rate": 0.3076923076923077,
-     "rest_loss_rate": 0.17391304347826086,
-     "z": 0.93,
-     "clear": false
-    },
-    {
-     "feature": "price",
-     "side": "高い",
-     "kind": "not-high",
-     "filter": {
-      "feature": "price",
-      "lo": null,
-      "hi": 1200.0
-     },
-     "text": "株価が高いとき",
-     "n": 18,
-     "loss_rate": 0.2777777777777778,
-     "rest_loss_rate": 0.16666666666666666,
-     "z": 0.8,
+     "rest_loss_rate": 0.15,
+     "z": 1.21,
      "clear": false
     }
    ],
