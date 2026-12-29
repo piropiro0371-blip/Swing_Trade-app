@@ -1814,22 +1814,6 @@
      "clear": false
     },
     {
-     "feature": "price",
-     "side": "高い",
-     "kind": "not-high",
-     "filter": {
-      "feature": "price",
-      "lo": null,
-      "hi": 1200.0
-     },
-     "text": "株価が高いとき",
-     "n": 12,
-     "loss_rate": 0.8333333333333334,
-     "rest_loss_rate": 0.875,
-     "z": -0.26,
-     "clear": false
-    },
-    {
      "feature": "rsi14",
      "side": "低い",
      "kind": "not-low",
@@ -1843,6 +1827,22 @@
      "loss_rate": 0.8333333333333334,
      "rest_loss_rate": 0.875,
      "z": -0.26,
+     "clear": false
+    },
+    {
+     "feature": "price",
+     "side": "高い",
+     "kind": "not-high",
+     "filter": {
+      "feature": "price",
+      "lo": null,
+      "hi": 1200.0
+     },
+     "text": "株価が高いとき",
+     "n": 11,
+     "loss_rate": 0.8181818181818182,
+     "rest_loss_rate": 0.8888888888888888,
+     "z": -0.44,
      "clear": false
     }
    ],
