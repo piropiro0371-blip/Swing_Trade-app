@@ -18,7 +18,7 @@ import itertools
 import numpy as np
 import pandas as pd
 
-from .engine import ExitSpec, Panel
+from .engine import BENCH, ExitSpec, Panel
 
 
 def _regime_mask(p: Panel, sig: pd.DataFrame, use: bool) -> pd.DataFrame:
@@ -355,12 +355,32 @@ def adachi_ma25(p: Panel, base: pd.DataFrame, mode="cross", long_trend=True, nea
     return base & sig, p.ret(126), ExitSpec(stop_pct=0.9, exit_below_sma=25, max_hold=max_hold, stop_on_close=True)
 
 
+def adachi_v2(p: Panel, base: pd.DataFrame, ma=25, dev_max=0.05, market=False, max_hold=250, **_):
+    """足立武志氏の本人の記事（楽天証券のコラム2010〜2026年など）を精査し直した形（2026-12-31）:
+    買い: 「終値が移動平均線より上」かつ「線が上向き（前日より上）」の局面に入った最初の日（前日はこの局面ではない）。
+          ただし線から上への乖離が dev_max 以下のときだけ（離れすぎた位置では買わない）。
+    market=True: TOPIX連動ETF（1306）も同じ局面のときだけ買う（本人の明文ルールではない比較用の条件）。
+    売り: 終値が線の2%下を割ったら翌朝の寄り付きで売る（「明確に割ったら売る」）。
+          損切り: 買値の10%下に逆指値。売った後も、条件がまた満たされたら買い直す（シグナルが出れば買う）。
+    ma=65 は週足の13週線の代わり（本人は忙しい人向けに13週線への置き換えを勧めている）。
+    業績・財務の条件と、1銘柄0.3〜1%で多数に分散する資金管理は入れていない。"""
+    c, s = p.c, p.sma(ma)
+    phase1 = (c > s) & (s > s.shift(1))
+    sig = phase1 & ~phase1.shift(1, fill_value=False) & (c / s - 1 <= dev_max)
+    if market:
+        b = p.c[BENCH]
+        bs = b.rolling(ma, min_periods=ma).mean()
+        mk = ((b > bs) & (bs > bs.shift(1))).reindex(p.dates).fillna(False)
+        sig = sig & pd.DataFrame(np.repeat(mk.to_numpy()[:, None], len(p.codes), axis=1), index=p.dates, columns=p.codes)
+    return base & sig, p.ret(126), ExitSpec(stop_pct=0.10, exit_below_sma=ma, sb_buf=0.02, max_hold=max_hold)
+
+
 STRATEGIES = {"pullback": pullback, "breakout": breakout, "gap_drift": gap_drift}
 # 調査中の戦略（学習期間の予選を通るまで、毎日の検証・判定には入れない）
 CANDIDATES = {"trend_vcp": trend_vcp, "qulla": qulla, "bnf_reversal": bnf_reversal,
               "record_runup": record_runup, "kahanshin": kahanshin, "reversal": reversal, "lowvol": lowvol,
               "sector_pullback": sector_pullback, "quiet_volume": quiet_volume, "ma5_turn": ma5_turn,
-              "adachi_ma25": adachi_ma25}
+              "adachi_ma25": adachi_ma25, "adachi_v2": adachi_v2}
 # フォワードテスト専用の戦略（過去の検証ができないもの）。検証・学習・手動バックテストの対象外
 FORWARD_ONLY = {"value": value, "value_yf": value_yf, "adachi": adachi}
 # 結果を公開ページに平文で載せられない戦略（J-Quantsのデータを使うもの）
@@ -372,7 +392,8 @@ LABELS = {"pullback": "押し目買い", "breakout": "高値ブレイク", "gap_
           "record_runup": "権利取りの先回り（夕凪流）", "kahanshin": "下半身の初動買い（相場師朗流）",
           "reversal": "短期リバーサル（売られすぎの反発）", "lowvol": "低ボラティリティ株",
           "sector_pullback": "強い業種の中の押し目", "quiet_volume": "出来高急増・値動き静か", "ma5_turn": "5日線の上抜けで買う押し目（株タン流）",
-          "adachi_ma25": "25日線の上抜け・押し目で買い、割ったら売る（足立武志流）"}
+          "adachi_ma25": "25日線の上抜け・押し目で買い、割ったら売る（足立武志流）",
+          "adachi_v2": "上向きの移動平均線の上に乗った最初の日に買い、線の2%下を割ったら売る（足立武志流・精査版）"}
 
 # 検証で試すパラメータの組み合わせ（多すぎると「たまたま良い組」を拾うので絞っている）
 GRID = {

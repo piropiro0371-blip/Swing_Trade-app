@@ -130,6 +130,7 @@ class ExitSpec:
     be_pct: float | None = None    # 終値が「買値＋何%」に達したら、逆指値を建値（買値＋往復コスト）以上に引き上げる
     be_atr: float | None = None    # 同じく、発動の条件を「買値＋ATRの何倍」で指定する
     stop_px: object = None         # 損切りの値段をシグナルの日に決める表（日付×銘柄。「直近の安値」など）。最優先
+    sb_buf: float = 0.0            # exit_below_sma の余裕（0.02 なら終値が線の2%下を割ったら売り。足立武志流の「明確に割ったら」）
 
 
 def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
@@ -212,7 +213,7 @@ def simulate(p: Panel, entries: pd.DataFrame, score: pd.DataFrame, ex: ExitSpec,
                     pending = "損切り"
                 elif sa is not None and ck > sa[k]:
                     pending = "反発で売り"
-                elif sb is not None and ck < sb[k]:
+                elif sb is not None and ck < sb[k] * (1 - ex.sb_buf):
                     pending = "トレンド終了"
                 elif held >= ex.max_hold:
                     pending = "期限"
