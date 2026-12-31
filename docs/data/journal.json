@@ -587,7 +587,10 @@
   "adachi_v2|{\"dev_max\": 0.05, \"ma\": 25, \"market\": false}|",
   "adachi_v2|{\"dev_max\": 0.03, \"ma\": 25, \"market\": false}|",
   "adachi_v2|{\"dev_max\": 0.05, \"ma\": 25, \"market\": true}|",
-  "adachi_v2|{\"dev_max\": 0.1, \"ma\": 65, \"market\": false}|"
+  "adachi_v2|{\"dev_max\": 0.1, \"ma\": 65, \"market\": false}|",
+  "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|atr_pct[0.01,None)",
+  "breakout|{\"lookback\": 60, \"max_hold\": 40, \"regime\": false, \"trail_atr\": 2.0, \"vol_mult\": 2.5}|atr_pct[0.01,None)",
+  "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"trail_atr\": 3.0, \"vol_mult\": 4.0}|atr_pct[0.01,None)"
  ],
  "extra_trials": 152,
  "entries": [
@@ -1109,9 +1112,21 @@
     "修正後の件数（12/30の判定で確認）: 押し目買い 38→57件、高値ブレイク 21→22件。台帳とpostmortemは書き換えていない。"
    ],
    "result": "数え漏れを修正"
+  },
+  {
+   "date": "2026-12-31",
+   "kind": "調査",
+   "title": "H031（値動きがほぼ無い銘柄を外す）の予選",
+   "body": "シグナルの日のATR%（14日の平均値幅÷終値）が1%未満の銘柄を外す絞り込みを、押し目買い・高値ブレイク・窓開け上昇に当てて、学習期間（〜2022-12-30）だけで予選した。合格ライン（結果を見る前に固定）: 200件以上・市場平均との差がプラス・t≥2.0。3通りとも落選。スクリプトは scripts/study_h031_low_atr.py。",
+   "lessons": [
+    "押し目買い: 外れる取引は0.5%（115件・平均-0.05%）で、絞り込んだ後も市場平均との差-0.13%・t+0.52と変わらない。",
+    "学習期間では、TOBで張り付いた銘柄の取引がほとんど無い。フォワードで3件続いたのは、2026年にMBO・TOBが多いためとみられる（推測）。",
+    "張り付いた銘柄の負けは-0.2〜-0.5%と小さく、1件ごとの損益では無害。損は枠を埋めることで、資金20万円・2枠の運用ではポートフォリオでの検証が要る（今回は測っていない）。"
+   ],
+   "result": "予選 3通り中 0通り通過"
   }
  ],
- "trials_total": 740,
+ "trials_total": 743,
  "t_required": 3.0,
  "fwd_milestones": {
   "pullback": 30
