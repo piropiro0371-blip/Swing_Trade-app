@@ -14,6 +14,7 @@ Yahoo Finance から日足を取得し、縦長の表
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import time
 
@@ -117,7 +118,18 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     listed = load_all_listed() if (args.all or args.tag == "bt") else load_universe()
-    codes = sorted(set(listed["code"].tolist()) | {BENCHMARK})
+    codes = set(listed["code"].tolist()) | {BENCHMARK}
+    if args.tag == "daily":
+        # フォワードの台帳に載った銘柄は、監視リスト（週1回作り直す）から外れても株価を取り続ける。
+        # 外れると株価が無くなり、その取引がフォワードの成績から消えていた（2026-12-29 に発見。8995 の -12.7% など）
+        led = os.path.join(ROOT, "docs", "data", "ledger.json")
+        if os.path.exists(led):
+            with open(led, encoding="utf-8") as f:
+                extra = {s["code"] for s in json.load(f).get("signals", [])} - codes
+            if extra:
+                print(f"台帳にあって監視リストに無い {len(extra)} 銘柄も取得します", flush=True)
+                codes |= extra
+    codes = sorted(codes)
     print(f"{len(codes)} 銘柄・期間 {args.period} を取得します", flush=True)
     os.makedirs(CACHE_DIR, exist_ok=True)
     prices = download(codes, args.period)

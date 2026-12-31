@@ -254,8 +254,15 @@ def run() -> None:
                                  "ret1": _r(float(p.ret(1).iloc[-1][code]) * 100)})
 
         # --- フォワードテスト: 台帳に載ったシグナルだけをルール通りに売買したと仮定
-        tr = simulate(p, sig, score, ex, cost=cost, include_open=True)
+        # 売買の再現には台帳のシグナルだけを使う。計算し直した全期間のシグナルを使うと、台帳に無い前日の
+        # シグナルで「保有中」とみなされ、台帳の取引が捨てられる。どれが捨てられるかがデータの範囲で日ごとに
+        # 変わり、決済の件数が揺れていた（2026-12-29 に発見。3542 の -13.95% などが消えていた）。
         led = {(s["date"], s["code"]): s for s in all_signals() if s["strategy"] == sid}
+        fsig = pd.DataFrame(False, index=p.dates, columns=p.codes)
+        for d_, c_ in led:
+            if c_ in fsig.columns and pd.Timestamp(d_) in fsig.index:
+                fsig.at[pd.Timestamp(d_), c_] = True
+        tr = simulate(p, fsig, score, ex, cost=cost, include_open=True)
         tr["key"] = list(zip(pd.to_datetime(tr["signal_date"]).dt.strftime("%Y-%m-%d"), tr["code"])) if len(tr) else []
         fwd = tr[tr["key"].isin(led.keys())].copy()
         fwd["rank"] = [led[k]["rank"] for k in fwd["key"]]
