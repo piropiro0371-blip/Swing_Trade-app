@@ -590,7 +590,14 @@
   "adachi_v2|{\"dev_max\": 0.1, \"ma\": 65, \"market\": false}|",
   "pullback|{\"max_hold\": 10, \"regime\": true, \"rsi_max\": 10, \"stop_atr\": 3.0}|atr_pct[0.01,None)",
   "breakout|{\"lookback\": 60, \"max_hold\": 40, \"regime\": false, \"trail_atr\": 2.0, \"vol_mult\": 2.5}|atr_pct[0.01,None)",
-  "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"trail_atr\": 3.0, \"vol_mult\": 4.0}|atr_pct[0.01,None)"
+  "gap_drift|{\"gap\": 0.05, \"max_hold\": 20, \"regime\": true, \"trail_atr\": 3.0, \"vol_mult\": 4.0}|atr_pct[0.01,None)",
+  "us_sector_leadlag|{\"entry\": \"next_open\", \"hold\": \"close\", \"side\": \"top\", \"thr\": 0.01, \"top\": 2}|",
+  "us_sector_leadlag|{\"entry\": \"next_open\", \"hold\": 5, \"side\": \"top\", \"thr\": 0.01, \"top\": 2}|",
+  "us_sector_leadlag|{\"entry\": \"next_open\", \"hold\": \"close\", \"side\": \"bottom\", \"thr\": 0.01, \"top\": 2}|",
+  "us_sector_leadlag|{\"entry\": \"next_open\", \"hold\": 5, \"side\": \"bottom\", \"thr\": 0.01, \"top\": 2}|",
+  "dividend_yield|{\"cap\": 0.08, \"hold\": 60, \"lag_months\": 3, \"no_cut\": false, \"pct\": 0.2, \"side\": \"high\"}|",
+  "dividend_yield|{\"cap\": 0.08, \"hold\": 60, \"lag_months\": 3, \"no_cut\": true, \"pct\": 0.2, \"side\": \"high\"}|",
+  "dividend_yield|{\"cap\": 0.08, \"hold\": 60, \"lag_months\": 3, \"no_cut\": false, \"pct\": 0.2, \"side\": \"low\"}|"
  ],
  "extra_trials": 152,
  "entries": [
@@ -1146,9 +1153,23 @@
     "過去の予算判定は、分割を戻した当時の値段で行う。調整後の株価のままだと、後で値上がりして分割した銘柄を買えたことにしてしまう"
    ],
    "result": "合格なし（H035は件数不足・H036は前提が不成立）"
+  },
+  {
+   "date": "2027-01-02",
+   "kind": "調査",
+   "title": "日米の業種の遅れ（H026）と高配当利回り（H040）の予選",
+   "body": "学習期間（〜2022-12-30）だけで、採用候補4通りと比較用3通りを予選した（合格ライン: 200件以上・市場平均との差がプラス・t≥2.0、結果を見る前に固定。保有が重なる案は重なりを補正したtで判定）。すべて落選。試行数は7増えて750。スクリプトは scripts/study_h026.py・scripts/study_h040.py。手法調査ではH040（高配当利回り）とH041（銘柄ごとの季節性・未検証）を追加し、H040はこの回で予選まで終えた。H039（Wikipediaの閲覧数）は、この環境からWikimediaに接続できず試せていない。note が空のフォワードの負けは無く、事後検証は飛ばした。",
+   "lessons": [
+    "H026: 前夜の米国の業種の動きは日本の同じ業種にも伝わるが、約8割は翌朝の寄り付きまでに織り込まれる（前日の終値から寄り付きで+0.31%）。寄り付きで買う形は、当日の引けで売って差-0.09%（t-3.76）、5営業日後に売って-0.20%（t-1.37）。",
+    "H026: 日中の追いつきはコスト差引前で+0.08%（t+2.38）と統計的には見えるが、往復コスト0.2%に届かない。翌朝の寄り付きで買う使い方では、1日程度で消える遅れは取れない。",
+    "H040: 配当利回りの上位20%を60営業日持つ形は差+0.09%（t+0.11）、減配していない会社に絞っても+0.09%（t+0.15）。良かったのは2017年の3か月と2021〜2022年で、2018〜2020年はマイナス。2022年の判定を除くと-0.25%。",
+    "H040の限界: 60日保有は月ごとのばらつきが大きく、約+1.5%の差が無いとt2.0に届かない。1%程度の効果なら見逃しうる。割安株（H003・value_yf）の効果を否定する結果ではない。",
+    "データの注意: Yahooの配当の記録には、分割と権利落ちが近いときに額が分割の倍率だけずれたものがある（全体の0.67%を疑いありとして除外）。"
+   ],
+   "result": "予選 4通り中 0通り通過（ほかに比較用3通り）"
   }
  ],
- "trials_total": 743,
+ "trials_total": 750,
  "t_required": 3.0,
  "fwd_milestones": {
   "pullback": 30
